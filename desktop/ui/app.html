@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hourmark</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="booting">
+<div id="icons"></div>
+
+<div class="boot" id="boot" role="status" aria-label="Hourmark is starting">
+  <div class="boot-in">
+    <div class="boot-logo" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+    <div class="boot-word" aria-hidden="true">Hourmark</div>
+    <div class="boot-bar" aria-hidden="true"><i></i><i class="cap"></i></div>
+  </div>
+</div>
+<script src="boot.js"></script>
+
+<div class="signin" id="signin" hidden>
+  <section class="signin-art">
+    <div class="brand"><svg><use href="#i-mark"/></svg><span>Hourmark</span></div>
+    <div>
+      <p class="eyebrow" data-osname>Hourmark for Windows</p>
+      <h1>Your hours,<br><em>kept in one place.</em></h1>
+      <ul class="signin-points">
+        <li><span style="--cat:var(--c-gaming)"><svg><use href="#i-gaming"/></svg></span>Games are tracked on their own, the moment you start playing.</li>
+        <li><span style="--cat:var(--c-focus)"><svg><use href="#i-focus"/></svg></span>One-click timers for studies, focus, series and YouTube.</li>
+        <li><span style="--cat:var(--c-series)"><svg><use href="#i-cloud"/></svg></span>Saved to your Hourmark account, so the website shows it too.</li>
+      </ul>
+    </div>
+    <svg class="signin-lines" viewBox="0 0 280 200" aria-hidden="true"><path d="M30 30v140M70 30v140M110 30v140M150 30v140M10 140 175 60"/></svg>
+  </section>
+  <section class="signin-card" aria-labelledby="signin-title">
+    <div class="signin-inner">
+      <h2 id="signin-title">Sign in to start tracking</h2>
+      <p class="muted">Use your Hourmark account, or create one in a minute. It's the same account as on the Hourmark website.</p>
+      <div class="signin-actions">
+        <button class="btn" type="button" data-act="signIn" data-arg="signin">Sign in</button>
+        <button class="btn ghost" type="button" data-act="signIn" data-arg="signup">Create an account</button>
+      </div>
+      <p class="signin-wait" id="signin-wait" hidden><span class="spinner" aria-hidden="true"></span>Finish signing in in the Hourmark window. You'll come straight back here.</p>
+      <p class="signin-note" id="signin-note">A secure Hourmark sign-in window opens. Your password is never stored on this computer.</p>
+      <p class="signin-kept" id="signin-kept" hidden></p>
+    </div>
+  </section>
+</div>
+
+<div class="shell" id="shell" hidden>
+  <aside class="side">
+    <div class="brand"><svg><use href="#i-mark"/></svg><span>Hourmark</span><button type="button" class="brand-refresh" id="refresh-btn" data-refresh aria-label="Refresh now"><svg aria-hidden="true"><use href="#i-refresh"/></svg></button></div>
+    <nav class="nav ns-tiles" aria-label="Sections">
+      <button type="button" data-view="today" aria-current="page" style="--nc:var(--c-focus)"><span class="ni"><svg><use href="#i-nav-today"/></svg></span>Today<kbd>Ctrl 1</kbd></button>
+      <button type="button" data-view="games" style="--nc:var(--c-gaming)"><span class="ni"><svg><use href="#i-nav-games"/></svg></span>Games<kbd>Ctrl 2</kbd></button>
+      <button type="button" data-view="history" style="--nc:var(--c-series)"><span class="ni"><svg><use href="#i-nav-history"/></svg></span>History<kbd>Ctrl 3</kbd></button>
+      <button type="button" data-view="profile" style="--nc:var(--c-study)"><span class="ni"><svg><use href="#i-nav-profile"/></svg></span>Profile<kbd>Ctrl 4</kbd></button>
+      <button type="button" data-view="settings" style="--nc:var(--ink-2)"><span class="ni"><svg><use href="#i-nav-settings"/></svg></span>Settings<kbd>Ctrl 5</kbd></button>
+    </nav>
+    <div class="side-live" id="side-live"></div>
+    <button type="button" class="side-acct" id="side-acct" data-view="profile"></button>
+  </aside>
+  <main class="main" id="main" tabindex="-1">
+    <section class="view" id="v-today" data-v="today" aria-label="Today"></section>
+    <section class="view" id="v-games" data-v="games" aria-label="Games" hidden></section>
+    <section class="view" id="v-history" data-v="history" aria-label="History" hidden></section>
+    <section class="view" id="v-profile" data-v="profile" aria-label="Profile" hidden></section>
+    <section class="view" id="v-settings" data-v="settings" aria-label="Settings" hidden></section>
+  </main>
+</div>
+
+<dialog class="dlg upd-dlg" id="upd-dlg" aria-labelledby="upd-title"></dialog>
+<dialog class="dlg" id="add-dlg" aria-labelledby="add-title">
+  <form id="add-form" method="dialog" novalidate>
+    <div class="dlg-head"><h2 id="add-title">Add time</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+    <p class="muted">For time that already happened, like a game on another device or a study session you forgot to start.</p>
+    <fieldset class="pick" id="add-cats"><legend class="lbl">What was it?</legend></fieldset>
+    <label class="lbl" for="add-what" id="add-what-lbl">Which game?</label>
+    <input class="input" id="add-what" name="what" maxlength="80" autocomplete="off">
+    <div class="add-row">
+      <div><label class="lbl" for="add-h">Hours</label><input class="input" id="add-h" name="h" type="number" min="0" max="24" step="1" placeholder="0" inputmode="numeric"></div>
+      <div><label class="lbl" for="add-m">Minutes</label><input class="input" id="add-m" name="m" type="number" min="0" max="59" step="1" placeholder="0" inputmode="numeric"></div>
+      <div class="grow"><label class="lbl" for="add-day">Date</label><input class="input" id="add-day" name="day" type="date"></div>
+    </div>
+    <p class="form-err" id="add-err" role="alert"></p>
+    <div class="dlg-foot"><button type="button" class="btn ghost" data-close>Cancel</button><button type="submit" class="btn">Add time</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"><span id="toast-msg"></span><button type="button" class="link" id="toast-undo" hidden>Undo</button></div>
+<div class="sr" id="sr" aria-live="polite"></div>
+<script src="common.js"></script>
+<script src="motion.js"></script>
+<script src="scenes.js"></script>
+<script src="plate.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

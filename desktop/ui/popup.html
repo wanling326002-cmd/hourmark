@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'">
+<title>Hourmark</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<div id="icons"></div>
+<div class="pop" id="pop">
+  <header class="pop-head">
+    <div class="brand"><svg><use href="#i-mark"/></svg><span>Hourmark</span></div>
+    <div class="pop-total"><span class="eyebrow">Today</span><strong id="p-total">0m</strong></div>
+  </header>
+  <div id="p-body"></div>
+  <footer class="pop-foot">
+    <button type="button" class="foot-btn" id="p-pause"><svg><use href="#i-pause"/></svg><span>Pause games</span></button>
+    <button type="button" class="btn" id="p-open"><svg><use href="#i-expand"/></svg>Open Hourmark</button>
+  </footer>
+</div>
+<div class="sr" id="sr" aria-live="polite"></div>
+<script src="common.js"></script>
+<script src="scenes.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

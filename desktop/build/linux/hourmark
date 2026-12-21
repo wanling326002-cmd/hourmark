@@ -1,0 +1,14 @@
+#!/bin/sh
+# Hourmark's launcher on Linux. Starts the real program (hourmark-bin) with two Linux-only adjustments:
+#  1. Sharp text on Wayland desktops: use the desktop's own display system instead of the X11
+#     compatibility layer, which makes apps blurry at fractional scaling such as 125%.
+#  2. Ubuntu 23.10 and newer block the "user namespace" sandbox Chromium-based apps rely on, unless an
+#     AppArmor profile allows it. The .deb installs that profile, so it keeps the sandbox on. An AppImage
+#     can't install one, so there (and only when the system blocks it) we start without the OS sandbox
+#     rather than crash at launch.
+HERE="$(dirname "$(readlink -f "$0")")"
+set -- --ozone-platform-hint=auto "$@"
+if [ -n "$APPIMAGE" ] && [ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null)" = "1" ]; then
+  set -- --no-sandbox "$@"
+fi
+exec "$HERE/hourmark-bin" "$@"

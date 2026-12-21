@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* Hourmark error reports: when something on this page breaks, a short anonymous note is sent so it can be fixed: the error, the page, and the file and line. No IDs, nothing personal. Errors from browser add-ons or other sites, lost connections and automated browsers aren't sent; at most 5 per page. */(function(){try{var n=navigator,u=n.userAgent||"",sent=0,seen={};if(n.webdriver||/bot|crawl|spider|headless/i.test(u))return;var send=function(msg,src){msg=String(msg||"").slice(0,300);src=String(src||"");if(!msg||sent>=5||seen[msg+src])return;if(/ResizeObserver loop|Transition was aborted|ViewTransition|^Script error|extension:\/\/|Failed to fetch|Load failed|NetworkError|network error|AbortError|The operation was aborted/i.test(msg+" "+src))return;seen[msg+src]=1;sent++;var b=JSON.stringify({where:"site",page:location.pathname,message:msg,source:src,version:window.hourmarkVersion||""});try{if(n.sendBeacon&&n.sendBeacon("/api/error",new Blob([b],{type:"application/json"})))return}catch(e){}try{fetch("/api/error",{method:"POST",headers:{"Content-Type":"application/json"},body:b,keepalive:true}).catch(function(){})}catch(e){}};addEventListener("error",function(e){if(!e||!e.message)return;var f=e.filename||"";if(f&&f.indexOf(location.origin)!==0)return;send(e.message,f.replace(location.origin,"")+":"+(e.lineno||0)+":"+(e.colno||0))});addEventListener("unhandledrejection",function(e){var r=e&&e.reason;if(!r)return;var st=String(r.stack||""),m=st.match(/(https?:\/\/[^\s)]+?):(\d+):(\d+)/);if(m&&m[1].indexOf(location.origin)!==0)return;send((r.name?r.name+": ":"")+(r.message||String(r)),m?m[1].replace(location.origin,"")+":"+m[2]+":"+m[3]:"")})}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Hourmark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Hourmark for Windows · Download</title>
+<meta name="description" content="Download Hourmark for Windows: games tracked on their own, one-click timers and a tray pop-up, on the same account as the website.">
+<meta property="og:title" content="Hourmark for Windows">
+<meta property="og:description" content="Games tracked on their own, one-click timers and a tray pop-up. Free for Windows 10 and 11.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://static.wixstatic.com/media/5ca763_9ab15613ba4c43a4a52452ce9ac808b5~mv2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://static.wixstatic.com/media/5ca763_9ab15613ba4c43a4a52452ce9ac808b5~mv2.jpg">
+<meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+<script>try{var t=localStorage.getItem("hourmark-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var s=localStorage.getItem("hourmark-season");if(s&&localStorage.getItem("hourmark-seasonal")!=="off"){document.documentElement.setAttribute("data-season",s);if(s==="christmas"||s==="newyear"||!/^\/(tracker|account|admin)/.test(location.pathname)){var l=document.createElement("link");l.rel="preload";l.as="script";l.href="/decor.js";document.head.appendChild(l)}}}catch(e){}function q(e){var v=e.viewTransition;if(v){[v.ready,v.finished,v.updateCallbackDone].forEach(function(p){p&&p.catch(function(){})});if(e.type==="pageswap"&&e.activation&&e.activation.navigationType==="replace")v.skipTransition()}}addEventListener("pageswap",q);addEventListener("pagereveal",q)</script>
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":["/","/index.html","/download.html","/privacy.html","/terms.html"]},"eagerness":"moderate"}],"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/api/*","/*\\?*"]}}]},"eagerness":"moderate"}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/auth.css">
+<link rel="stylesheet" href="/download.css">
+<!-- modules: fetched together, not one level at a time (scripts/preload.mjs) -->
+<link rel="modulepreload" href="/admin-api.js">
+<link rel="modulepreload" href="/badge.js">
+<link rel="modulepreload" href="/js/wix/auth-core.js">
+<link rel="modulepreload" href="/js/wix/auth.js">
+<link rel="modulepreload" href="/js/wix/client.js">
+<link rel="modulepreload" href="/js/wix/cms-types.js">
+<link rel="modulepreload" href="/js/wix/config.js">
+<link rel="modulepreload" href="/js/wix/items-core.js">
+<link rel="modulepreload" href="/js/wix/items.js">
+<link rel="modulepreload" href="/js/wix/media.js">
+<link rel="modulepreload" href="/js/wix/member-store.js">
+<link rel="modulepreload" href="/js/wix/members-core.js">
+<link rel="modulepreload" href="/js/wix/members-types.js">
+<link rel="modulepreload" href="/js/wix/members.js">
+<link rel="modulepreload" href="/profile-store.js">
+<link rel="modulepreload" href="/stale-session.js">
+<!-- /modules -->
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-gaming" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-3.96 3.43l-.7 5.07A3 3 0 0 0 7.1 16.1L9 14h6l1.9 2.1a3 3 0 0 0 5.06-2.6l-.7-5.07A4 4 0 0 0 17.3 5Z"/></symbol>
+<symbol id="i-focus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="i-series" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="m7 2 5 4 5-4"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></symbol>
+<symbol id="i-windows" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.3 10.4 4.3v7.1H3zM11.3 4.2 21 3v8.4h-9.7zM3 12.4h7.4v7.2L3 18.6zM11.3 12.4H21V21l-9.7-1.3z"/></symbol>
+<symbol id="i-linux" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M12 2c-2.2 0-3.6 1.9-3.6 4.4 0 1.3.3 2.3-.5 3.6C6.6 12 5 14.3 5 17c0 1 .3 1.8.8 2.4-.6.4-1.5.6-1.5 1.4 0 .9 1.3 1.2 3 1.2 1.2 0 2-.4 2.6-.9.7.1 1.4.1 2.1.1s1.4 0 2.1-.1c.6.5 1.4.9 2.6.9 1.7 0 3-.3 3-1.2 0-.8-.9-1-1.5-1.4.5-.6.8-1.4.8-2.4 0-2.7-1.6-5-2.9-7-.8-1.3-.5-2.3-.5-3.6C15.6 3.9 14.2 2 12 2zm-1.6 3.6c.4 0 .7.4.7 1s-.3 1-.7 1-.7-.4-.7-1 .3-1 .7-1zm3.2 0c.4 0 .7.4.7 1s-.3 1-.7 1-.7-.4-.7-1 .3-1 .7-1zM12 8.4c.9 0 1.8.4 1.8.9s-.9 1.1-1.8 1.1-1.8-.6-1.8-1.1.9-.9 1.8-.9z"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.5-8.97A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/></symbol>
+<symbol id="i-tray" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M14 8h4v4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+</defs>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav scrolled">
+<div class="wrap nav-in">
+<a class="logo" href="/" aria-label="Hourmark home">
+<svg viewBox="0 0 30 24" aria-hidden="true"><path d="M4 3v18"/><path d="M10 3v18"/><path d="M16 3v18"/><path d="M22 3v18"/><path d="M1 17 27 6"/></svg>
+Hourmark
+</a>
+<div class="session" data-session><a class="back-link" href="/"><svg aria-hidden="true"><use href="#i-arrow"/></svg>Back to Hourmark</a></div>
+</div>
+</header>
+<main id="main" class="dl-main" data-os="win">
+<section class="wrap dl-hero">
+<div class="dl-copy">
+<p class="eyebrow"><svg class="win os-win" aria-hidden="true"><use href="#i-windows"/></svg><svg class="win os-linux" aria-hidden="true"><use href="#i-linux"/></svg><span class="os-win">Hourmark for Windows</span><span class="os-linux">Hourmark for Linux</span></p>
+<h1>Your games,<br><em>tracked on their own.</em></h1>
+<p class="lede">The Hourmark app notices when you start a game and saves the session when you close it. Timers for studies, focus, series and YouTube are one click away<span class="os-win">, right next to the clock</span>.</p>
+<div class="dl-actions">
+<div class="dl-pick os-win">
+<a class="btn btn-primary dl-btn" id="dl-btn" data-dl href="https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_0d67d7febbe249d59fa70dd005c93784.zip?dn=Hourmark-Setup-0.2.66.zip" download="Hourmark-Setup-0.2.66.zip"><svg aria-hidden="true"><use href="#i-download"/></svg>Download for Windows</a>
+<p class="dl-meta">Free · Version 0.2.66 · 80.4 MB · Updates itself · Windows 10 and 11, 64-bit</p>
+<p class="dl-other">On Linux? <a href="#linux" data-os-switch="linux">Get Hourmark for Linux</a></p>
+</div>
+<div class="dl-pick os-linux">
+<a class="btn btn-primary dl-btn" data-dl href="https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_3db16e0d68ef48b8bc0e382197b7b5a5.zip?dn=Hourmark-0.2.66-Linux-AppImage.zip" download="Hourmark-0.2.66-Linux-AppImage.zip"><svg aria-hidden="true"><use href="#i-download"/></svg>Download for Linux</a>
+<p class="dl-meta">Free · Version 0.2.66 · 103.1 MB · AppImage for most Linux systems, 64‑bit</p>
+<a class="btn btn-ghost dl-btn" data-dl href="https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_f8e3b2d0ec2e401799249f821e5899ea.zip?dn=Hourmark-0.2.66-Linux-deb.zip" download="Hourmark-0.2.66-Linux-deb.zip"><svg aria-hidden="true"><use href="#i-download"/></svg>Download .deb</a>
+<p class="dl-meta">Version 0.2.66 · 72.4 MB · for Ubuntu, Debian, Mint and Pop!_OS</p>
+<p class="dl-other">On Windows? <a href="#windows" data-os-switch="win">Get Hourmark for Windows</a></p>
+</div>
+</div>
+<p class="dl-same">Uses your Hourmark account, so everything you track shows up on the website too. <a href="/tracker.html">Prefer the browser? Open your tracker.</a></p>
+</div>
+<figure class="dl-shot">
+<div class="dl-frame">
+<div class="dl-bar" aria-hidden="true"><i></i><i></i><i></i><span>Hourmark</span></div>
+<img class="shot-light" src="/app-shots/today-light.webp?v=0.2.66" width="1416" height="960" alt="The Hourmark app's Today screen: Elden Ring detected and timed automatically, with timers for studies, focus, series and YouTube below." loading="eager" decoding="async">
+<img class="shot-dark" src="/app-shots/today-dark.webp?v=0.2.66" width="1416" height="960" alt="" aria-hidden="true" loading="lazy" decoding="async">
+</div>
+</figure>
+</section>
+
+<section class="wrap dl-after" id="install" aria-labelledby="install-h" tabindex="-1">
+<div class="dl-after-in">
+<div>
+<p class="eyebrow">After the download</p>
+<h2 id="install-h">Installed in <em>under a minute.</em></h2>
+</div>
+<ol class="dl-steps os-win">
+<li><span class="n">1</span><div><h3>Open the file you downloaded</h3><p>Open <strong>Hourmark-Setup-0.2.66.zip</strong> from your Downloads, then double-click <strong>Hourmark-Setup-0.2.66</strong> inside it.</p></div></li>
+<li><span class="n">2</span><div><h3>If Windows asks, choose Run anyway</h3><p>Hourmark is new, so Windows may show <strong>"Windows protected your PC"</strong>. Click <strong>More info</strong>, then <strong>Run anyway</strong>. Then click <strong>Install</strong>.</p></div></li>
+<li><span class="n">3</span><div><h3>Sign in and play</h3><p>Sign in with your Hourmark account, or create one. From then on, any game you start is tracked.</p></div></li>
+</ol>
+<ol class="dl-steps os-linux">
+<li><span class="n">1</span><div><h3>Open the file you downloaded</h3><p>Open <strong>Hourmark-0.2.66-Linux-AppImage.zip</strong> from your Downloads and extract <strong>Hourmark-0.2.66.AppImage</strong> from it.</p></div></li>
+<li><span class="n">2</span><div><h3>Double-click to start</h3><p>If nothing happens, right-click it, choose <strong>Properties</strong> and turn on <strong>Allow executing file as program</strong>. Got the .deb instead? Open it with your <strong>Software</strong> app, or run <code>sudo apt install ./Hourmark-0.2.66-amd64.deb</code>.</p></div></li>
+<li><span class="n">3</span><div><h3>Sign in and play</h3><p>Sign in with your Hourmark account, or create one. From then on, any game you start is tracked, including Steam games running through Proton.</p></div></li>
+</ol>
+</div>
+</section>
+
+<section class="wrap dl-feats" aria-labelledby="feats-h">
+<h2 id="feats-h" class="sr">What the app adds</h2>
+<div class="feat" style="--cat:var(--c-gaming)"><span class="ic"><svg aria-hidden="true"><use href="#i-gaming"/></svg></span><h3>Tracked on its own</h3><p><span class="os-win">Steam, Epic, GOG, Xbox, Riot, EA and Ubisoft games are recognised, with their own picture.</span><span class="os-linux">Steam games (Proton included), Heroic's Epic and GOG games and Minecraft are recognised.</span> Turn on YouTube, shows, study and work apps too, if you like.</p></div>
+<div class="feat" style="--cat:var(--c-focus)"><span class="ic"><svg aria-hidden="true"><use href="#i-focus"/></svg></span><h3>Focus blocks</h3><p>Start an open timer, or a 25, 50 or 90 minute block that ends on its own with a gentle notification.</p></div>
+<div class="feat" style="--cat:var(--c-series)"><span class="ic"><svg aria-hidden="true"><use href="#i-tray"/></svg></span><h3><span class="os-win">Right by the clock</span><span class="os-linux">Always within reach</span></h3><p><span class="os-win">Click Hourmark in the taskbar</span><span class="os-linux">Click Hourmark in the tray, if your desktop has one,</span> to see what's running, switch timers or pause tracking.</p></div>
+<div class="feat" style="--cat:var(--c-study)"><span class="ic"><svg aria-hidden="true"><use href="#i-cloud"/></svg></span><h3>Offline and up to date</h3><p>Time is saved on your PC first and sent to your account once you're back online. <span class="os-win">New versions install with one click.</span><span class="os-linux">Hourmark tells you when a new version is out.</span></p></div>
+</section>
+
+<section class="wrap dl-privacy">
+<svg aria-hidden="true"><use href="#i-lock"/></svg>
+<p><strong>Only what's needed.</strong> The app saves the name of the game, app or site and when you used it. Never window titles, video names or web addresses, and your password is never stored on it.</p>
+</section>
+</main>
+<footer class="auth-foot"><div class="wrap"><span>© 2026 Hourmark. All rights reserved.</span><span class="support-inline">Support: <a href="mailto:hourmarksupport@gmail.com">hourmarksupport@gmail.com</a></span><span class="foot-legal"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/">Home</a></span></div></footer>
+<div class="dl-toast" id="dl-toast" role="status" aria-live="polite"></div>
+<script src="/download.js" defer></script>
+<script type="module" src="/session.js"></script>
+<script src="/seasons.js" defer></script>
+<script src="/extras.js" defer></script>
+<script>/* Hourmark: cookieless visit count. No cookies and no IDs, nothing that identifies a person; honors Do Not Track. Not counted: Hourmark's owner and admins (their browser remembers it once they sign in), robots and automated browsers, the Hourmark app's sign-in window, and pages the browser only loaded ahead in case of a click. To count visitors, not just views, the browser keeps the date of its last visit (never an ID). */(function(){try{var n=navigator,w=window,u=n.userAgent||"";if(n.doNotTrack==="1"||w.doNotTrack==="1"||n.msDoNotTrack==="1")return;if(n.webdriver||/bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|prerender|electron/i.test(u))return;var ls=null;try{ls=w.localStorage}catch(e){}if(ls&&ls.getItem("hm-nocount")==="1")return;var send=function(){var p=(location.pathname||"/").split("?")[0].split("#")[0].replace(/\/+$/,"")||"/";var r="";try{if(document.referrer){var x=new URL(document.referrer);if(x.host&&x.host!==location.host)r=x.host}}catch(e){}var day=new Date().toISOString().slice(0,10),mon=day.slice(0,7),v=1,m=1;try{if(ls){v=ls.getItem("hm-seen-d")===day?0:1;m=ls.getItem("hm-seen-m")===mon?0:1;ls.setItem("hm-seen-d",day);ls.setItem("hm-seen-m",mon)}}catch(e){}fetch("/api/pageview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:p,ref:r,v:v,m:m}),keepalive:true}).catch(function(){})};if(document.prerendering)document.addEventListener("prerenderingchange",send,{once:true});else send()}catch(e){}})();</script>
+</body>
+</html>

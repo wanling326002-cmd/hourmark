@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* Hourmark error reports: when something on this page breaks, a short anonymous note is sent so it can be fixed: the error, the page, and the file and line. No IDs, nothing personal. Errors from browser add-ons or other sites, lost connections and automated browsers aren't sent; at most 5 per page. */(function(){try{var n=navigator,u=n.userAgent||"",sent=0,seen={};if(n.webdriver||/bot|crawl|spider|headless/i.test(u))return;var send=function(msg,src){msg=String(msg||"").slice(0,300);src=String(src||"");if(!msg||sent>=5||seen[msg+src])return;if(/ResizeObserver loop|Transition was aborted|ViewTransition|^Script error|extension:\/\/|Failed to fetch|Load failed|NetworkError|network error|AbortError|The operation was aborted/i.test(msg+" "+src))return;seen[msg+src]=1;sent++;var b=JSON.stringify({where:"site",page:location.pathname,message:msg,source:src,version:window.hourmarkVersion||""});try{if(n.sendBeacon&&n.sendBeacon("/api/error",new Blob([b],{type:"application/json"})))return}catch(e){}try{fetch("/api/error",{method:"POST",headers:{"Content-Type":"application/json"},body:b,keepalive:true}).catch(function(){})}catch(e){}};addEventListener("error",function(e){if(!e||!e.message)return;var f=e.filename||"";if(f&&f.indexOf(location.origin)!==0)return;send(e.message,f.replace(location.origin,"")+":"+(e.lineno||0)+":"+(e.colno||0))});addEventListener("unhandledrejection",function(e){var r=e&&e.reason;if(!r)return;var st=String(r.stack||""),m=st.match(/(https?:\/\/[^\s)]+?):(\d+):(\d+)/);if(m&&m[1].indexOf(location.origin)!==0)return;send((r.name?r.name+": ":"")+(r.message||String(r)),m?m[1].replace(location.origin,"")+":"+m[2]+":"+m[3]:"")})}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Hourmark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Terms · Hourmark</title>
+<meta name="description" content="The terms for using Hourmark.">
+<meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+<script>try{var t=localStorage.getItem("hourmark-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var s=localStorage.getItem("hourmark-season");if(s&&localStorage.getItem("hourmark-seasonal")!=="off"){document.documentElement.setAttribute("data-season",s);if(s==="christmas"||s==="newyear"||!/^\/(tracker|account|admin)/.test(location.pathname)){var l=document.createElement("link");l.rel="preload";l.as="script";l.href="/decor.js";document.head.appendChild(l)}}}catch(e){}function q(e){var v=e.viewTransition;if(v){[v.ready,v.finished,v.updateCallbackDone].forEach(function(p){p&&p.catch(function(){})});if(e.type==="pageswap"&&e.activation&&e.activation.navigationType==="replace")v.skipTransition()}}addEventListener("pageswap",q);addEventListener("pagereveal",q)</script>
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":["/","/index.html","/download.html","/privacy.html","/terms.html"]},"eagerness":"moderate"}],"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/api/*","/*\\?*"]}}]},"eagerness":"moderate"}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/auth.css">
+<link rel="stylesheet" href="/legal.css">
+<!-- modules: fetched together, not one level at a time (scripts/preload.mjs) -->
+<link rel="modulepreload" href="/admin-api.js">
+<link rel="modulepreload" href="/badge.js">
+<link rel="modulepreload" href="/js/wix/auth-core.js">
+<link rel="modulepreload" href="/js/wix/auth.js">
+<link rel="modulepreload" href="/js/wix/client.js">
+<link rel="modulepreload" href="/js/wix/cms-types.js">
+<link rel="modulepreload" href="/js/wix/config.js">
+<link rel="modulepreload" href="/js/wix/items-core.js">
+<link rel="modulepreload" href="/js/wix/items.js">
+<link rel="modulepreload" href="/js/wix/media.js">
+<link rel="modulepreload" href="/js/wix/member-store.js">
+<link rel="modulepreload" href="/js/wix/members-core.js">
+<link rel="modulepreload" href="/js/wix/members-types.js">
+<link rel="modulepreload" href="/js/wix/members.js">
+<link rel="modulepreload" href="/profile-store.js">
+<link rel="modulepreload" href="/stale-session.js">
+<!-- /modules -->
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol></defs></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav scrolled">
+<div class="wrap nav-in">
+<a class="logo" href="/" aria-label="Hourmark home">
+<svg viewBox="0 0 30 24" aria-hidden="true"><path d="M4 3v18"/><path d="M10 3v18"/><path d="M16 3v18"/><path d="M22 3v18"/><path d="M1 17 27 6"/></svg>
+Hourmark
+</a>
+<div class="session" data-session><a class="back-link" href="/"><svg aria-hidden="true"><use href="#i-arrow"/></svg>Back to Hourmark</a></div>
+</div>
+</header>
+<main id="main" class="auth-main">
+<article class="wrap legal">
+<p class="eyebrow">Last updated 30 November 2026</p>
+<h1>Terms</h1>
+<p class="legal-lede">These are the terms for using Hourmark: the website, your account and the Windows app. By creating an account or using Hourmark, you agree to them.</p>
+
+<h2>Using Hourmark</h2>
+<p>Hourmark is free to use. It helps you keep track of your own time. Please use it for that, and don't try to break it, overload it, get into other people's accounts or use it for anything illegal.</p>
+
+<h2>Your account</h2>
+<ul>
+<li>Keep your password to yourself. You're responsible for what happens in your account.</li>
+<li>Pick a username that isn't offensive and doesn't pretend to be someone else.</li>
+<li>You need to be at least 13 to use Hourmark, and if you're under 18 you need a parent's or guardian's permission.</li>
+</ul>
+
+<h2>Your information</h2>
+<p>What you track belongs to you. You can download it or delete it from Settings at any time. How we handle it is explained in the <a href="/privacy.html">Privacy Policy</a>.</p>
+
+<h2>Ownership and copyright</h2>
+<p>Hourmark belongs to Hourmark. That includes the website, the Windows app, their design, text, pictures, icons and code, and the Hourmark name and logo. They're protected by copyright and other laws. You may use Hourmark as these terms describe, but you may not copy, sell, republish or reuse any part of it, or make your own version of it, without our written permission.</p>
+<p>What you track stays yours (see <em>Your information</em> above). Game names and pictures shown in Hourmark belong to their owners and are only shown to help you recognise your games.</p>
+
+<h2>The Windows app</h2>
+<p>You may install the app on computers you own or use, and use it to track your own time. You may not sell, rent, share or publish the app or its files, change them, or take them apart to get at the code, except where the law allows it. The app keeps itself up to date from the Hourmark website. It includes open-source parts made by others, which come with their own licences (you'll find them in the app's folder).</p>
+<p>The app is offered as is. While it's new, Windows may warn you before installing it. The app notices running games only to track your playtime, as described in the Privacy Policy.</p>
+
+<h2>No guarantees</h2>
+<p>We work hard to keep Hourmark running and your time saved, but we can't promise it will always be available, error-free or exact. Hourmark is provided "as is". As far as the law allows, we're not responsible for losses that come from using it, or from not being able to use it.</p>
+
+<h2>Ending things</h2>
+<p>You can stop using Hourmark and delete your account at any time from Settings. We may suspend or close accounts that break these terms.</p>
+
+<h2>The law that applies</h2>
+<p>These terms are governed by the laws of the Republic of South Africa, and South African courts can decide disagreements about them. Nothing in these terms takes away rights you have under the Consumer Protection Act or other laws that can't be signed away. If you live in another country, you also keep the rights its consumer laws give you.</p>
+
+<h2>Changes</h2>
+<p>We may update these terms as Hourmark grows. When we do, we'll change the date at the top. If you keep using Hourmark after a change, you accept the new terms.</p>
+
+<h2>Contact</h2>
+<p>Questions? Email <a href="mailto:hourmarksupport@gmail.com">hourmarksupport@gmail.com</a>.</p>
+</article>
+</main>
+<footer class="auth-foot"><div class="wrap"><span>© 2026 Hourmark. All rights reserved.</span><span class="support-inline">Support: <a href="mailto:hourmarksupport@gmail.com">hourmarksupport@gmail.com</a></span><span class="foot-legal"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/">Home</a></span></div></footer>
+<script type="module" src="/session.js"></script>
+<script src="/seasons.js" defer></script>
+<script src="/extras.js" defer></script>
+<script>/* Hourmark: cookieless visit count. No cookies and no IDs, nothing that identifies a person; honors Do Not Track. Not counted: Hourmark's owner and admins (their browser remembers it once they sign in), robots and automated browsers, the Hourmark app's sign-in window, and pages the browser only loaded ahead in case of a click. To count visitors, not just views, the browser keeps the date of its last visit (never an ID). */(function(){try{var n=navigator,w=window,u=n.userAgent||"";if(n.doNotTrack==="1"||w.doNotTrack==="1"||n.msDoNotTrack==="1")return;if(n.webdriver||/bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|prerender|electron/i.test(u))return;var ls=null;try{ls=w.localStorage}catch(e){}if(ls&&ls.getItem("hm-nocount")==="1")return;var send=function(){var p=(location.pathname||"/").split("?")[0].split("#")[0].replace(/\/+$/,"")||"/";var r="";try{if(document.referrer){var x=new URL(document.referrer);if(x.host&&x.host!==location.host)r=x.host}}catch(e){}var day=new Date().toISOString().slice(0,10),mon=day.slice(0,7),v=1,m=1;try{if(ls){v=ls.getItem("hm-seen-d")===day?0:1;m=ls.getItem("hm-seen-m")===mon?0:1;ls.setItem("hm-seen-d",day);ls.setItem("hm-seen-m",mon)}}catch(e){}fetch("/api/pageview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:p,ref:r,v:v,m:m}),keepalive:true}).catch(function(){})};if(document.prerendering)document.addEventListener("prerenderingchange",send,{once:true});else send()}catch(e){}})();</script>
+</body>
+</html>

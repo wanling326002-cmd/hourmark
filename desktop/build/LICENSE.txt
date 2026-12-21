@@ -1,0 +1,13 @@
+Hourmark for Windows
+Copyright (c) 2026 Hourmark. All rights reserved.
+
+You may install this app on computers you own or use, and use it to track your own time.
+You may not sell, rent, share or publish the app or its files, change them, or take them
+apart to get at the code, except where the law allows it.
+
+The app is provided "as is", without guarantees, as far as the law allows.
+Full terms: https://headless-vkzwccudvyd-wanling326002-140d.wix-site-host.com/terms.html
+These terms are governed by the laws of the Republic of South Africa.
+
+Hourmark is built with Electron and Chromium, open-source software made by others and used
+under their own licences: see LICENSE.electron.txt and LICENSES.chromium.html in this folder.

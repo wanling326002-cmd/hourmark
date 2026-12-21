@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-cf
+.wix
+.env*
+.dev.vars*
+.astro
+.wrangler
+*.zip

@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* Hourmark error reports: when something on this page breaks, a short anonymous note is sent so it can be fixed: the error, the page, and the file and line. No IDs, nothing personal. Errors from browser add-ons or other sites, lost connections and automated browsers aren't sent; at most 5 per page. */(function(){try{var n=navigator,u=n.userAgent||"",sent=0,seen={};if(n.webdriver||/bot|crawl|spider|headless/i.test(u))return;var send=function(msg,src){msg=String(msg||"").slice(0,300);src=String(src||"");if(!msg||sent>=5||seen[msg+src])return;if(/ResizeObserver loop|Transition was aborted|ViewTransition|^Script error|extension:\/\/|Failed to fetch|Load failed|NetworkError|network error|AbortError|The operation was aborted/i.test(msg+" "+src))return;seen[msg+src]=1;sent++;var b=JSON.stringify({where:"site",page:location.pathname,message:msg,source:src,version:window.hourmarkVersion||""});try{if(n.sendBeacon&&n.sendBeacon("/api/error",new Blob([b],{type:"application/json"})))return}catch(e){}try{fetch("/api/error",{method:"POST",headers:{"Content-Type":"application/json"},body:b,keepalive:true}).catch(function(){})}catch(e){}};addEventListener("error",function(e){if(!e||!e.message)return;var f=e.filename||"";if(f&&f.indexOf(location.origin)!==0)return;send(e.message,f.replace(location.origin,"")+":"+(e.lineno||0)+":"+(e.colno||0))});addEventListener("unhandledrejection",function(e){var r=e&&e.reason;if(!r)return;var st=String(r.stack||""),m=st.match(/(https?:\/\/[^\s)]+?):(\d+):(\d+)/);if(m&&m[1].indexOf(location.origin)!==0)return;send((r.name?r.name+": ":"")+(r.message||String(r)),m?m[1].replace(location.origin,"")+":"+m[2]+":"+m[3]:"")})}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Hourmark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Hourmark</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Hourmark tracks the hours you give to gaming, studies, focus, series and YouTube, with a calm weekly review of where they went.">
+<meta property="og:title" content="Hourmark: know where your hours go">
+<meta property="og:description" content="A calm time tracker for gaming, studies, focus, series and YouTube. Games are tracked on their own with the Windows app.">
+<meta property="og:image" content="https://static.wixstatic.com/media/5ca763_9ab15613ba4c43a4a52452ce9ac808b5~mv2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hourmark: know where your hours go.">
+<meta property="og:url" content="https://headless-vkzwccudvyd-wanling326002-140d.wix-site-host.com/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://static.wixstatic.com/media/5ca763_9ab15613ba4c43a4a52452ce9ac808b5~mv2.jpg">
+<meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+<script>try{var t=localStorage.getItem("hourmark-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var s=localStorage.getItem("hourmark-season");if(s&&localStorage.getItem("hourmark-seasonal")!=="off"){document.documentElement.setAttribute("data-season",s);if(s==="christmas"||s==="newyear"||!/^\/(tracker|account|admin)/.test(location.pathname)){var l=document.createElement("link");l.rel="preload";l.as="script";l.href="/decor.js";document.head.appendChild(l)}}}catch(e){}function q(e){var v=e.viewTransition;if(v){[v.ready,v.finished,v.updateCallbackDone].forEach(function(p){p&&p.catch(function(){})});if(e.type==="pageswap"&&e.activation&&e.activation.navigationType==="replace")v.skipTransition()}}addEventListener("pageswap",q);addEventListener("pagereveal",q)</script>
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":["/","/index.html","/download.html","/privacy.html","/terms.html"]},"eagerness":"moderate"}],"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/api/*","/*\\?*"]}}]},"eagerness":"moderate"}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/auth.css">
+<link rel="stylesheet" href="/tracker.css">
+<link rel="stylesheet" href="/download.css">
+<link rel="stylesheet" href="/calm.css">
+<!-- modules: fetched together, not one level at a time (scripts/preload.mjs) -->
+<link rel="modulepreload" href="/admin-api.js">
+<link rel="modulepreload" href="/badge.js">
+<link rel="modulepreload" href="/js/wix/auth-core.js">
+<link rel="modulepreload" href="/js/wix/auth.js">
+<link rel="modulepreload" href="/js/wix/client.js">
+<link rel="modulepreload" href="/js/wix/cms-types.js">
+<link rel="modulepreload" href="/js/wix/config.js">
+<link rel="modulepreload" href="/js/wix/items-core.js">
+<link rel="modulepreload" href="/js/wix/items.js">
+<link rel="modulepreload" href="/js/wix/media.js">
+<link rel="modulepreload" href="/js/wix/member-store.js">
+<link rel="modulepreload" href="/js/wix/members-core.js">
+<link rel="modulepreload" href="/js/wix/members-types.js">
+<link rel="modulepreload" href="/js/wix/members.js">
+<link rel="modulepreload" href="/profile-store.js">
+<link rel="modulepreload" href="/stale-session.js">
+<!-- /modules -->
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-gaming" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-3.96 3.43l-.7 5.07A3 3 0 0 0 7.1 16.1L9 14h6l1.9 2.1a3 3 0 0 0 5.06-2.6l-.7-5.07A4 4 0 0 0 17.3 5Z"/></symbol>
+<symbol id="i-study" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol>
+<symbol id="i-focus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="i-series" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="m7 2 5 4 5-4"/></symbol>
+<symbol id="i-youtube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m10 9 5 3-5 3z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.2-6"/></symbol>
+<symbol id="i-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+</defs>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+<div class="wrap nav-in">
+<a class="logo" href="#top" aria-label="Hourmark home">
+<svg viewBox="0 0 30 24" aria-hidden="true"><path d="M4 3v18"/><path d="M10 3v18"/><path d="M16 3v18"/><path d="M22 3v18"/><path d="M1 17 27 6"/></svg>
+Hourmark
+</a>
+<nav class="nav-links" aria-label="Primary">
+<a href="#what">What it tracks</a>
+<a href="#how">How it works</a>
+<a href="#faq">FAQ</a>
+<a href="/download.html" class="nav-app">Windows app</a>
+</nav>
+<div class="nav-cta"><div class="session" data-session><a class="session-link" href="/login.html">Sign in</a><a class="btn btn-primary" href="/login.html?mode=signup">Sign up</a></div><button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><i></i><i></i></button></div>
+</div>
+</header>
+<div class="mnav" id="mnav" hidden>
+<nav aria-label="Menu">
+<a href="#what" style="--i:0">What it tracks<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+<a href="#how" style="--i:1">How it works<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+<a href="#faq" style="--i:3">FAQ<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+<a href="/download.html" style="--i:4">Windows app<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+<a href="/login.html" style="--i:5" data-session-mobile>Sign in<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+</nav>
+<a class="btn btn-primary" href="/login.html?mode=signup" style="--i:5" data-auth-cta data-member-label="Open your account">Create your account</a>
+<p class="mnav-note" style="--i:7">Know where your hours go.</p>
+</div>
+<main id="main">
+<section class="hero" id="top">
+<div class="wrap hero-grid">
+<div>
+<p class="eyebrow" style="animation:fade .6s var(--ease-out) both">A time tracker for the whole day</p>
+<h1 style="margin-top:18px">
+<span class="line"><span>Know where</span></span>
+<span class="line"><span>your hours <em>go.</em></span></span>
+</h1>
+<p class="lede">Hourmark keeps a quiet count of the time you give to gaming, studies, focus, series and YouTube. No judgement, no streak guilt. Just an honest picture of your day.</p>
+<div class="hero-actions">
+<a class="btn btn-primary" href="#demo">Try the live example <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+<a class="btn btn-ghost" href="/login.html?mode=signup&amp;returnTo=/tracker.html" data-auth-cta data-member-label="Open your tracker" data-member-href="/tracker.html">Create an account</a>
+</div>
+<p class="hero-assure" style="margin-top:16px;font-size:.88rem;color:var(--ink-2)">No card needed · your data stays yours</p>
+<div class="hero-meta" aria-label="Tracked categories">
+<span><i style="background:var(--c-gaming)"></i>Gaming</span>
+<span><i style="background:var(--c-study)"></i>Studies</span>
+<span><i style="background:var(--c-focus)"></i>Focus</span>
+<span><i style="background:var(--c-series)"></i>Series</span>
+<span><i style="background:var(--c-youtube)"></i>YouTube</span>
+</div>
+</div>
+<figure class="dial-card" aria-labelledby="dial-cap" style="margin:0">
+<div class="dial-head">
+<span class="eyebrow" id="dial-cap">Today, by the clock</span>
+<span class="chip">Sample data</span>
+</div>
+<div class="dial-wrap">
+<svg viewBox="-160 -160 320 320" id="dial" role="img" aria-label="24-hour dial of today's tracked time">
+<g id="ticks"></g>
+<circle r="112" fill="none" stroke="var(--wash)" stroke-width="22"/>
+<g id="arcs" transform="rotate(-90)"></g>
+<line id="probe" x1="0" y1="-96" x2="0" y2="-150" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 3" opacity="0"/>
+<line id="hand" x1="0" y1="0" x2="0" y2="-140" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>
+<circle r="3.5" fill="var(--ink)" id="hand-dot"/>
+</svg>
+<div class="dial-center">
+<div class="dial-total num" id="dial-total" style="font-family:var(--font-display)">0h 00m</div>
+<div class="dial-sub" id="dial-sub">tracked today</div>
+</div>
+</div>
+<div class="now-row" id="now-row">
+<span class="who"><span class="pulse" id="now-dot"></span><span id="now-label">Nothing running</span></span>
+<span class="now-time" id="now-time">--:--:--</span>
+</div>
+<div class="legend" id="hero-legend"></div>
+</figure>
+</div>
+</section>
+<section class="sec" id="how" aria-labelledby="how-h">
+<div class="wrap">
+<div class="sec-head"><div>
+<p class="eyebrow reveal">How it works</p>
+<h2 id="how-h" class="reveal d1" style="margin-top:14px">Up and running in <em>three steps.</em></h2>
+</div></div>
+<div class="steps">
+<div class="step reveal"><span class="n">1</span><h3>Pick what you're doing</h3><p>Choose a category — gaming, studies, focus, series or YouTube.</p></div>
+<div class="step reveal d1"><span class="n">2</span><h3>Start a timer</h3><p>One tap on the website, or let the Windows app track your games on their own.</p></div>
+<div class="step reveal d2"><span class="n">3</span><h3>See your week</h3><p>Your hours add up on their own into a clear, honest picture of the day.</p></div>
+</div>
+</div>
+</section>
+<section class="sec band" id="what" aria-labelledby="what-h">
+<div class="wrap">
+<div class="calm-head">
+<p class="eyebrow reveal">What it tracks</p>
+<h2 id="what-h" class="reveal d1" style="margin-top:14px">Five kinds of time, <em>one clear picture.</em></h2>
+</div>
+<ul class="calm-cats">
+<li style="--cat:var(--c-gaming)" class="reveal d0"><span class="cat-ic"><svg aria-hidden="true"><use href="#i-gaming"/></svg></span><h3>Gaming</h3><p>Picked up on its own by the Windows app, or typed in.</p></li>
+<li style="--cat:var(--c-study)" class="reveal d1"><span class="cat-ic"><svg aria-hidden="true"><use href="#i-study"/></svg></span><h3>Studies</h3><p>Noticed in study apps and sites, or timed by hand.</p></li>
+<li style="--cat:var(--c-focus)" class="reveal d2"><span class="cat-ic"><svg aria-hidden="true"><use href="#i-focus"/></svg></span><h3>Focus</h3><p>Noticed in your work tools, or started in one tap.</p></li>
+<li style="--cat:var(--c-series)" class="reveal d3"><span class="cat-ic"><svg aria-hidden="true"><use href="#i-series"/></svg></span><h3>Series</h3><p>Netflix, Disney+ and more, noticed as you watch.</p></li>
+<li style="--cat:var(--c-youtube)" class="reveal d4"><span class="cat-ic"><svg aria-hidden="true"><use href="#i-youtube"/></svg></span><h3>YouTube</h3><p>Noticed on its own, or timed by hand.</p></li>
+</ul>
+</div>
+</section>
+<section class="sec has-art" id="demo" aria-labelledby="demo-h">
+<div class="bg-art bg-dots" aria-hidden="true"></div>
+<div class="wrap">
+<div class="sec-head">
+<div>
+<p class="eyebrow reveal">Example</p>
+<h2 id="demo-h" class="reveal d1" style="margin-top:14px">Start a timer. <em>Watch the week fill in.</em></h2>
+</div>
+<p class="lede reveal d2">This is an example week with made-up sessions, so you can try the tracker before you sign up. Pick a category, start a timer or log time in one tap. Your own tracker, saved to your account, opens once you create one.</p>
+</div>
+<div class="app reveal" id="app">
+<div class="app-bar">
+<div style="display:flex;align-items:center;gap:10px"><strong style="font-weight:500">This week</strong><span class="eyebrow" id="week-range"></span></div>
+<span class="chip">Example data</span>
+</div>
+<div class="app-grid">
+<aside class="app-side" aria-label="Tracker controls">
+<div class="cats" id="cats" role="group" aria-label="Choose a category"></div>
+<div class="timer" id="timer">
+<div class="timer-cat" id="timer-cat">Focus</div>
+<div class="timer-time" id="timer-time" aria-live="off">00:00:00</div>
+<button class="btn btn-start" id="start-btn" type="button"></button>
+<p class="quick-label">Or log time that already happened</p>
+<div class="quick" id="quick">
+<button type="button" data-min="15">+15m</button>
+<button type="button" data-min="30">+30m</button>
+<button type="button" data-min="60">+1h</button>
+</div>
+</div>
+</aside>
+<div class="app-main">
+<div class="stats">
+<div class="stat"><div class="k">This week</div><div class="v num" id="s-week" style="font-family:var(--font-display)">0h</div><div class="d" id="s-week-d">&nbsp;</div></div>
+<div class="stat"><div class="k">Focus share</div><div class="v num" id="s-focus" style="font-family:var(--font-display)">0%</div><div class="d">of tracked time</div></div>
+<div class="stat"><div class="k">Focus streak</div><div class="v num" id="s-streak" style="font-family:var(--font-display)">0</div><div class="d">days ≥ 1h</div></div>
+</div>
+<div>
+<div class="chart-head">
+<h3>Hours per day</h3>
+<span class="eyebrow" style="font-size:.7rem">Hover or tab a day for detail</span>
+</div>
+<div class="chart" id="chart" aria-label="Stacked bars of hours per day by category"></div>
+<div class="days" id="days" aria-hidden="true"></div>
+</div>
+<div class="log">
+<h3>Today's log</h3>
+<ul id="log"></ul>
+</div>
+</div>
+</div>
+<div class="app-foot">
+<span>Sample entries are invented for the demo.<span class="kbd-hint"> Keys: <kbd>1</kbd>–<kbd>5</kbd> pick a category, <kbd>S</kbd> starts or stops.</span></span>
+<button class="linkbtn" type="button" id="reset">Reset sample week</button>
+</div>
+</div>
+<p class="sr" aria-live="polite" id="sr-status"></p>
+</div>
+</section>
+<section class="sec app-sec" id="windows-app" aria-labelledby="app-h">
+<div class="wrap">
+<div class="app-card reveal">
+<div class="app-copy">
+<p class="eyebrow">Hourmark for Windows</p>
+<h2 id="app-h">Games tracked <em>on their own.</em></h2>
+<p>A browser can't see which game is running. The Hourmark app can: start playing and it counts, close the game and the session is saved to your account, with the game's own picture. Timers for everything else sit right next to the clock, and the app keeps itself up to date.</p>
+<div class="app-actions"><a class="btn btn-primary" href="/download.html">Get the Windows app<svg aria-hidden="true"><use href="#i-arrow"/></svg></a><span class="dl-meta">Free · Windows 10 and 11</span></div>
+</div>
+<a class="app-shot" href="/download.html" tabindex="-1" aria-hidden="true">
+<div class="dl-frame">
+<div class="dl-bar"><i></i><i></i><i></i><span>Hourmark</span></div>
+<img class="shot-light" src="/app-shots/today-light.webp?v=0.2.66" width="1416" height="960" alt="" loading="lazy" decoding="async">
+<img class="shot-dark" src="/app-shots/today-dark.webp?v=0.2.66" width="1416" height="960" alt="" loading="lazy" decoding="async">
+</div>
+</a>
+</div>
+</div>
+</section>
+<section class="sec" id="faq" aria-labelledby="faq-h">
+<div class="wrap">
+<div class="sec-head">
+<div>
+<p class="eyebrow reveal">Questions</p>
+<h2 id="faq-h" class="reveal d1" style="margin-top:14px">Asked often.</h2>
+</div>
+</div>
+<div class="faq">
+<details class="reveal">
+<summary>Does Hourmark track me automatically?<span class="pm" aria-hidden="true"></span></summary>
+<div class="ans">Yes, with the <a href="/download.html">Hourmark app for Windows</a> — and for more than games. It can notice when you're playing a game, watching YouTube or a series (Netflix, Disney+ and more), studying (Anki, Quizlet, Khan Academy…) or working in your focus apps, and save the session on its own. You switch on each kind in the app's Settings; it stays off until you do. It only looks at the window you're using and saves just the category and a short name like "Netflix" or "VS Code" — never page titles, video names or web addresses. Studies and focus pause after a few minutes away from the keyboard, and a timer you start yourself always takes over. On the website you track with timers and quick logs, since a browser can't see your other apps.</div>
+</details>
+<details class="reveal d1">
+<summary>Is this a parental-control or screen-time blocker?<span class="pm" aria-hidden="true"></span></summary>
+<div class="ans">No. Hourmark doesn't block apps or report to anyone else. It's for adults and students who want to see their own time clearly and change it on their own terms.</div>
+</details>
+<details class="reveal d2">
+<summary>Do I need to install anything?<span class="pm" aria-hidden="true"></span></summary>
+<div class="ans">No. Hourmark runs in your web browser, so you can sign in from anywhere and your log is there. On your phone, choose Add to Home Screen in your browser's menu and it opens like an app. If you want games tracked automatically on a Windows PC, <a href="/download.html">get the free Windows app</a>. It uses the same account.</div>
+</details>
+<details class="reveal d3">
+<summary>Who can see my hours?<span class="pm" aria-hidden="true"></span></summary>
+<div class="ans">You, and the small Hourmark team. Other members can't see your log. Hourmark's owner and the admins they choose can see accounts and tracked time, so they can help when something goes wrong and keep Hourmark safe. There are no ads or trackers, and your data is never sold. You can download everything as a spreadsheet, or delete it, from Settings at any time.</div>
+</details>
+<details class="reveal d4">
+<summary>What do I need to sign up?<span class="pm" aria-hidden="true"></span></summary>
+<div class="ans">A username, an email address and a password. Your username is the name Hourmark shows. Your email is only for signing in and getting back into your account, and it's never shown to anyone.</div>
+</details>
+</div>
+</div>
+</section>
+<section class="sec cta" id="join" aria-labelledby="join-h" style="padding-top:0">
+<div class="wrap">
+<div class="cta-box reveal">
+<svg class="tallies" viewBox="0 0 280 200" aria-hidden="true"><path d="M30 30v140M70 30v140M110 30v140M150 30v140M10 140 175 60M200 30v140M240 30v140"/></svg>
+<div>
+<h2 id="join-h">Start counting <em>the hours that matter.</em></h2>
+<p>Pick a username, add your email and you're in. Your email is only for signing in and getting back into your account.</p>
+</div>
+<div>
+<div class="cta-actions"><a class="btn btn-light" href="/login.html?mode=signup&amp;returnTo=/tracker.html" data-auth-cta data-member-label="Open your tracker" data-member-href="/tracker.html">Create your account</a><a class="btn btn-outline-light" href="/login.html" data-visitor-only>Sign in</a></div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<footer class="site-foot">
+<div class="wrap">
+<div class="foot-top">
+<div>
+<p class="foot-mark" aria-label="Hourmark">Hourmark<span>.</span></p>
+<p class="foot-tag">A quiet count of the hours you give to games, study, focus, shows and YouTube.</p>
+</div>
+<nav class="foot-cols" aria-label="Footer">
+<div>
+<p class="eyebrow">The site</p>
+<a href="#what">What it tracks</a>
+<a href="#faq">FAQ</a>
+<a href="/download.html">Windows app</a>
+</div>
+<div>
+<p class="eyebrow">Begin</p>
+<a href="#demo">Try the example</a>
+<a href="/login.html?mode=signup" data-auth-cta data-member-label="Your account">Create an account</a>
+<a href="#top">Back to top</a>
+</div>
+<div>
+<p class="eyebrow">Legal</p>
+<a href="/privacy.html">Privacy Policy</a>
+<a href="/terms.html">Terms</a>
+</div>
+<div class="foot-support">
+<p class="eyebrow">Support</p>
+<p class="support-copy">Questions, bugs or help with your account? Email us.</p>
+<div class="support-line"><a class="support-mail" href="mailto:hourmarksupport@gmail.com">hourmarksupport@gmail.com</a><button type="button" class="copy-btn" data-copy="hourmarksupport@gmail.com" aria-label="Copy the support email address">Copy</button></div>
+</div>
+</nav>
+</div>
+<div class="foot-bottom">
+<span>© 2026 Hourmark. All rights reserved.</span>
+<span class="foot-live"><i aria-hidden="true"></i><span id="foot-count">Demo today: 0m tracked</span></span>
+</div>
+</div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><button type="button" id="toast-undo">Undo</button></div>
+<script src="/site.js" defer></script>
+<script type="module" src="/session.js"></script>
+<script src="/seasons.js" defer></script>
+<script src="/extras.js" defer></script>
+<script>/* Hourmark: cookieless visit count. No cookies and no IDs, nothing that identifies a person; honors Do Not Track. Not counted: Hourmark's owner and admins (their browser remembers it once they sign in), robots and automated browsers, the Hourmark app's sign-in window, and pages the browser only loaded ahead in case of a click. To count visitors, not just views, the browser keeps the date of its last visit (never an ID). */(function(){try{var n=navigator,w=window,u=n.userAgent||"";if(n.doNotTrack==="1"||w.doNotTrack==="1"||n.msDoNotTrack==="1")return;if(n.webdriver||/bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|prerender|electron/i.test(u))return;var ls=null;try{ls=w.localStorage}catch(e){}if(ls&&ls.getItem("hm-nocount")==="1")return;var send=function(){var p=(location.pathname||"/").split("?")[0].split("#")[0].replace(/\/+$/,"")||"/";var r="";try{if(document.referrer){var x=new URL(document.referrer);if(x.host&&x.host!==location.host)r=x.host}}catch(e){}var day=new Date().toISOString().slice(0,10),mon=day.slice(0,7),v=1,m=1;try{if(ls){v=ls.getItem("hm-seen-d")===day?0:1;m=ls.getItem("hm-seen-m")===mon?0:1;ls.setItem("hm-seen-d",day);ls.setItem("hm-seen-m",mon)}}catch(e){}fetch("/api/pageview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:p,ref:r,v:v,m:m}),keepalive:true}).catch(function(){})};if(document.prerendering)document.addEventListener("prerenderingchange",send,{once:true});else send()}catch(e){}})();</script>
+</body>
+</html>

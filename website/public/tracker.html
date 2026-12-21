@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* Hourmark error reports: when something on this page breaks, a short anonymous note is sent so it can be fixed: the error, the page, and the file and line. No IDs, nothing personal. Errors from browser add-ons or other sites, lost connections and automated browsers aren't sent; at most 5 per page. */(function(){try{var n=navigator,u=n.userAgent||"",sent=0,seen={};if(n.webdriver||/bot|crawl|spider|headless/i.test(u))return;var send=function(msg,src){msg=String(msg||"").slice(0,300);src=String(src||"");if(!msg||sent>=5||seen[msg+src])return;if(/ResizeObserver loop|Transition was aborted|ViewTransition|^Script error|extension:\/\/|Failed to fetch|Load failed|NetworkError|network error|AbortError|The operation was aborted/i.test(msg+" "+src))return;seen[msg+src]=1;sent++;var b=JSON.stringify({where:"site",page:location.pathname,message:msg,source:src,version:window.hourmarkVersion||""});try{if(n.sendBeacon&&n.sendBeacon("/api/error",new Blob([b],{type:"application/json"})))return}catch(e){}try{fetch("/api/error",{method:"POST",headers:{"Content-Type":"application/json"},body:b,keepalive:true}).catch(function(){})}catch(e){}};addEventListener("error",function(e){if(!e||!e.message)return;var f=e.filename||"";if(f&&f.indexOf(location.origin)!==0)return;send(e.message,f.replace(location.origin,"")+":"+(e.lineno||0)+":"+(e.colno||0))});addEventListener("unhandledrejection",function(e){var r=e&&e.reason;if(!r)return;var st=String(r.stack||""),m=st.match(/(https?:\/\/[^\s)]+?):(\d+):(\d+)/);if(m&&m[1].indexOf(location.origin)!==0)return;send((r.name?r.name+": ":"")+(r.message||String(r)),m?m[1].replace(location.origin,"")+":"+m[2]+":"+m[3]:"")})}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Hourmark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Your tracker · Hourmark</title>
+<meta name="description" content="Your Hourmark tracker.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+<script>try{var t=localStorage.getItem("hourmark-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var s=localStorage.getItem("hourmark-season");if(s&&localStorage.getItem("hourmark-seasonal")!=="off"){document.documentElement.setAttribute("data-season",s);if(s==="christmas"||s==="newyear"||!/^\/(tracker|account|admin)/.test(location.pathname)){var l=document.createElement("link");l.rel="preload";l.as="script";l.href="/decor.js";document.head.appendChild(l)}}}catch(e){}function q(e){var v=e.viewTransition;if(v){[v.ready,v.finished,v.updateCallbackDone].forEach(function(p){p&&p.catch(function(){})});if(e.type==="pageswap"&&e.activation&&e.activation.navigationType==="replace")v.skipTransition()}}addEventListener("pageswap",q);addEventListener("pagereveal",q)</script>
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":["/","/index.html","/download.html","/privacy.html","/terms.html"]},"eagerness":"moderate"}],"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/api/*","/*\\?*"]}}]},"eagerness":"moderate"}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/auth.css">
+<link rel="stylesheet" href="/tracker.css">
+<link rel="stylesheet" href="/settings.css">
+<!-- modules: fetched together, not one level at a time (scripts/preload.mjs) -->
+<link rel="modulepreload" href="/admin-api.js">
+<link rel="modulepreload" href="/badge.js">
+<link rel="modulepreload" href="/js/wix/auth-core.js">
+<link rel="modulepreload" href="/js/wix/auth.js">
+<link rel="modulepreload" href="/js/wix/client.js">
+<link rel="modulepreload" href="/js/wix/cms-types.js">
+<link rel="modulepreload" href="/js/wix/config.js">
+<link rel="modulepreload" href="/js/wix/items-core.js">
+<link rel="modulepreload" href="/js/wix/items.js">
+<link rel="modulepreload" href="/js/wix/media.js">
+<link rel="modulepreload" href="/js/wix/member-store.js">
+<link rel="modulepreload" href="/js/wix/members-core.js">
+<link rel="modulepreload" href="/js/wix/members-types.js">
+<link rel="modulepreload" href="/js/wix/members.js">
+<link rel="modulepreload" href="/profile-store.js">
+<link rel="modulepreload" href="/stale-session.js">
+<!-- /modules -->
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-gaming" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-3.96 3.43l-.7 5.07A3 3 0 0 0 7.1 16.1L9 14h6l1.9 2.1a3 3 0 0 0 5.06-2.6l-.7-5.07A4 4 0 0 0 17.3 5Z"/></symbol>
+<symbol id="i-study" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol>
+<symbol id="i-focus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="i-series" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="m7 2 5 4 5-4"/></symbol>
+<symbol id="i-youtube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m10 9 5 3-5 3z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.2-6"/></symbol>
+<symbol id="i-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+</defs>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav scrolled">
+<div class="wrap nav-in">
+<a class="logo" href="/" aria-label="Hourmark home">
+<svg viewBox="0 0 30 24" aria-hidden="true"><path d="M4 3v18"/><path d="M10 3v18"/><path d="M16 3v18"/><path d="M22 3v18"/><path d="M1 17 27 6"/></svg>
+Hourmark
+</a>
+<div class="session" data-session><a class="back-link" href="/"><svg aria-hidden="true"><use href="#i-arrow"/></svg>Back to Hourmark</a></div>
+</div>
+</header>
+<main id="main" class="auth-main">
+<div class="wrap">
+<div class="trk-head"><div><div class="wk-nav"><button type="button" class="wk-btn" id="wk-prev" data-week="prev" aria-label="Previous week"><svg aria-hidden="true"><use href="#i-left"/></svg></button><p class="eyebrow" id="trk-range" aria-live="polite">This week</p><button type="button" class="wk-btn" id="wk-next" data-week="next" aria-label="Next week"><svg aria-hidden="true"><use href="#i-right"/></svg></button></div><h1>Your tracker</h1></div><div class="trk-tools"><div class="seg view-seg" role="radiogroup" aria-label="View"><button type="button" role="radio" aria-checked="true" data-view="week">Week</button><button type="button" role="radio" aria-checked="false" data-view="month">Month</button></div><a class="btn btn-ghost" href="/account.html">Settings</a></div></div>
+<div id="trk-gate" aria-live="polite"><p class="lede">Loading your tracker…</p></div>
+<div id="trk-app" hidden>
+<section class="welcome" id="welcome" aria-labelledby="wl-title" hidden></section>
+<div class="app">
+<div class="app-grid">
+<aside class="app-side" aria-label="Tracker controls">
+<div class="cats" id="cats" role="group" aria-label="Choose a category"></div>
+<div id="panel"></div>
+</aside>
+<div class="app-main">
+<div class="goal" id="goal"></div>
+<section class="wgoals" id="wgoals" aria-labelledby="wg-h"></section>
+<div class="stats">
+<div class="stat"><div class="k">This week</div><div class="v num" id="s-week" style="font-family:var(--font-display)">0m</div><div class="d">all categories</div></div>
+<div class="stat"><div class="k">Focus share</div><div class="v num" id="s-focus" style="font-family:var(--font-display)">0%</div><div class="d">of tracked time</div></div>
+<div class="stat"><div class="k">Gaming</div><div class="v num" id="s-games" style="font-family:var(--font-display)">0m</div><div class="d">typed in this week</div></div>
+</div>
+<div id="wk-chart">
+<div class="chart-head"><h3>Hours per day</h3><span class="eyebrow" style="font-size:.7rem">Hover or tab a day for detail</span></div>
+<div class="chart" id="chart" aria-label="Stacked bars of hours per day by category"></div>
+<div class="days" id="days" aria-hidden="true"></div>
+</div>
+<div class="month" id="month" hidden></div>
+<div class="review" id="review"></div>
+<div class="log"><h3 id="log-h">This week's entries</h3><ul id="log"></ul></div>
+</div>
+</div>
+</div>
+</div>
+<p class="sr" aria-live="polite" id="sr-status"></p>
+</div>
+</main>
+<footer class="auth-foot"><div class="wrap"><span>© 2026 Hourmark. All rights reserved.</span><span class="support-inline">Support: <a href="mailto:hourmarksupport@gmail.com">hourmarksupport@gmail.com</a></span><span class="foot-legal"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/">Home</a></span></div></footer>
+<dialog class="set-dlg edit-dlg" id="edit-dlg" aria-labelledby="edit-title">
+<form id="edit-form" method="dialog" novalidate>
+<h2 id="edit-title">Edit entry</h2>
+<fieldset class="pick" id="edit-cats"><legend class="lbl">Category</legend></fieldset>
+<div class="field"><label for="ed-title">Title</label><input class="input" id="ed-title" name="title" maxlength="80" autocomplete="off"></div>
+<div class="ed-row"><div class="field"><label for="ed-day">Date</label><input class="input" id="ed-day" name="day" type="date"></div><div class="field"><label for="ed-start">Started</label><input class="input" id="ed-start" name="start" type="time"></div></div>
+<fieldset class="ed-row"><legend class="lbl">Length</legend><div class="field"><label for="ed-h">Hours</label><input class="input" id="ed-h" name="hours" type="number" min="0" max="24" step="1" inputmode="numeric" placeholder="0"></div><div class="field"><label for="ed-m">Minutes</label><input class="input" id="ed-m" name="mins" type="number" min="0" max="59" step="1" inputmode="numeric" placeholder="0"></div></fieldset>
+<p class="err" id="edit-err" role="alert"></p>
+<div class="set-dlg-foot"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button type="submit" class="btn btn-primary">Save changes</button></div>
+</form>
+</dialog>
+<dialog class="set-dlg edit-dlg" id="goals-dlg" aria-labelledby="goals-title">
+<form id="goals-form" method="dialog" novalidate>
+<h2 id="goals-title">Weekly goals</h2>
+<p class="help" style="margin:-4px 0 14px">Hours per week for each kind of time. Aim for at least some (like studies), or keep others under a limit (like gaming). Leave one empty for no goal. The Hourmark app shows them too.</p>
+<div class="wg-edit" id="wg-edit"></div>
+<p class="err" id="goals-err" role="alert"></p>
+<div class="set-dlg-foot"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button type="submit" class="btn btn-primary">Save goals</button></div>
+</form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><button type="button" id="toast-undo">Undo</button></div>
+<script type="module" src="/session.js"></script>
+<script type="module" src="/tracker.js"></script>
+<script src="/seasons.js" defer></script>
+<script src="/extras.js" defer></script>
+</body>
+</html>

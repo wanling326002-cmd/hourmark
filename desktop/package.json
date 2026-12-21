@@ -1,0 +1,88 @@
+{
+  "name": "hourmark-desktop",
+  "productName": "Hourmark",
+  "version": "0.2.66",
+  "description": "Hourmark for Windows: your own tracker, with automatic game tracking.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/detector.test.js && node test/data.test.js && node test/wix.test.js && node test/updater.test.js && node test/activity.test.js && node test/procwatch.test.js && node test/icons.test.js && node test/linux.test.js && node test/startup.test.js",
+    "dist": "electron-builder --win nsis",
+    "site-shots": "node build/site-shots.js",
+    "dist:from-linux": "electron-builder --win dir --x64 -c.win.signAndEditExecutable=false && node build/set-exe-info.mjs && cd build && makensis installer.nsi",
+    "dist:linux": "electron-builder --linux dir --x64 --publish never -c.electronDist=node_modules/electron/dist && node build/linux-wrap.mjs && electron-builder --prepackaged dist/linux-unpacked --linux AppImage deb --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8",
+    "resedit": "2.0.3"
+  },
+  "build": {
+    "extraFiles": [
+      {
+        "from": "build/LICENSE.txt",
+        "to": "LICENSE.txt"
+      }
+    ],
+    "appId": "dev.hourmark.desktop",
+    "productName": "Hourmark",
+    "files": [
+      "main.js",
+      "seasons.js",
+      "preload.js",
+      "detector.js",
+      "icons.js",
+      "updater.js",
+      "activity.js",
+      "procwatch.js",
+      "startup.js",
+      "foreground.js",
+      "store.js",
+      "wix.js",
+      "data.js",
+      "demo.js",
+      "ui/**",
+      "assets/**"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Hourmark"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "assets/icon.png",
+      "category": "Utility",
+      "executableName": "hourmark",
+      "maintainer": "Hourmark <hourmarksupport@gmail.com>",
+      "vendor": "Hourmark",
+      "synopsis": "A quiet count of the hours you give to games, studies, focus, series and YouTube.",
+      "description": "Hourmark keeps a quiet count of the hours you give to games, studies, focus, series and YouTube. Games are tracked automatically and saved to your Hourmark account."
+    },
+    "appImage": {
+      "artifactName": "Hourmark-${version}.AppImage"
+    },
+    "deb": {
+      "artifactName": "Hourmark-${version}-amd64.deb",
+      "recommends": [
+        "x11-utils"
+      ],
+      "afterInstall": "build/linux/after-install.tpl",
+      "afterRemove": "build/linux/after-remove.tpl"
+    },
+    "publish": null
+  },
+  "homepage": "https://headless-vkzwccudvyd-wanling326002-140d.wix-site-host.com"
+}

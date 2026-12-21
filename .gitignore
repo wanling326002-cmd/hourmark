@@ -1,0 +1,14 @@
+# Never commit: secrets, installed packages, build output, installers
+.env*
+.dev.vars*
+node_modules/
+dist/
+dist-cf/
+.wix/
+.astro/
+.wrangler/
+.agents/
+*.exe
+*.zip
+*.AppImage
+*.deb

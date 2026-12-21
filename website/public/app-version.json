@@ -1,0 +1,19 @@
+{
+  "version": "0.2.66",
+  "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_0d67d7febbe249d59fa70dd005c93784.zip?dn=Hourmark-Setup-0.2.66.zip",
+  "sha256": "78b452e590b81e5ab9537b9cbdfd6b8c1fb5968d9b36f8bb85ea36265e533fa0",
+  "size": 84348688,
+  "patch": {
+    "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_a5454c95eede4c0eae399ec5a51a7069.zip?dn=Hourmark-0.2.66-app-update.zip",
+    "sha256": "e8d687e31a6fff284f54e368bc762cf8a951528fd33972409569caa52d5c586a",
+    "size": 673899,
+    "asarSha256": "fe230a78d27d1fce5c85efc2d3d65eefa088ccc7045940f05ff66d2e5653f117",
+    "asarSize": 1109746,
+    "electron": "33.2.1"
+  },
+  "notes": [
+    "Pick your mouse cursor in Profile: Calm, Ink, Sky, Pixel, or your normal pointer. Rest on one to try it.",
+    "Your tracked time is kept."
+  ],
+  "page": "https://headless-vkzwccudvyd-wanling326002-140d.wix-site-host.com/download.html"
+}

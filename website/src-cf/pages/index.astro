@@ -1,0 +1,9 @@
+---
+// "/" on Cloudflare: the home page (public/index.html), served as it is. Cloudflare's static files are set to
+// keep every address exactly as written (see wrangler.jsonc), so the bare "/" is answered here.
+import page from "../../public/index.html?raw";
+export const prerender = false;
+Astro.response.headers.set("Content-Type", "text/html; charset=utf-8");
+Astro.response.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+---
+<Fragment set:html={page} />

@@ -1,0 +1,22 @@
+.legal{max-width:760px;padding-block:24px 48px}
+.legal h1{font-size:clamp(2.4rem,5vw,3.4rem);margin-top:8px}
+.legal-lede{margin-top:16px;font-size:1.15rem;color:var(--ink-2)}
+.legal h2{font-size:1.5rem;margin:40px 0 10px;padding-top:24px;border-top:1px solid var(--rule)}
+.legal p{margin:10px 0;color:var(--ink-2);line-height:1.65}
+.legal ul{margin:10px 0;padding-left:22px;color:var(--ink-2);line-height:1.65}
+.legal li{margin:6px 0}
+.legal li::marker{color:var(--accent)}
+.legal strong{color:var(--ink);font-weight:500}
+.legal a{color:var(--ink);text-underline-offset:3px}
+.legal a:hover{color:var(--accent)}
+.nf{max-width:640px;padding-block:72px 96px;text-align:center;margin-inline:auto}
+.nf h1{font-size:clamp(2.4rem,6vw,3.8rem);margin-top:10px}
+.nf h1 em{color:var(--accent)}
+.nf .legal-lede{margin-inline:auto;max-width:28em}
+.nf-mark{width:180px;height:auto;margin:0 auto 28px;display:block}
+.nf-mark path{fill:none;stroke:var(--ink);stroke-width:7;stroke-linecap:round;opacity:.85}
+.nf-mark .nf-slash{stroke:var(--accent);stroke-dasharray:200;stroke-dashoffset:200;animation:nfdraw 1.2s .3s var(--ease-out) forwards}
+@keyframes nfdraw{to{stroke-dashoffset:0}}
+.nf-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+@media (prefers-reduced-motion:reduce){.nf-mark .nf-slash{animation:none;stroke-dashoffset:0}}/* Links inside the text get a taller tap area on phones, without changing how the text looks. */
+.legal a{padding-block:9px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
