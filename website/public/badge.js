@@ -158,7 +158,7 @@ export function badgeHTML(badge, role, { focusable = false, max = 3 } = {}) {
 function startShine() {
   if (typeof window === "undefined" || window.__vbShine) return;
   window.__vbShine = setInterval(() => {
-    if (document.hidden || !document.querySelector(".vbadge")) return;
+    if (document.hidden || document.documentElement.classList.contains("hm-rest") || !document.querySelector(".vbadge")) return;
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const r = document.documentElement;
     r.classList.add("vb-shine");

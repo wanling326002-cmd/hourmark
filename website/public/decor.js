@@ -373,7 +373,8 @@ html.xn-newyear :is(.app,.dial-card,.set-card,.auth-card,.acct-card,.welcome)::b
     let timer = 0, seen = true;
     const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; }); io.observe(host);
     const one = () => {
-      if (!seen || document.hidden || reduce.matches) return;
+      // no new bursts while out of view, hidden, or resting in the background (extras.js)
+      if (!seen || document.hidden || document.documentElement.classList.contains("hm-rest") || reduce.matches) return;
       const W = host.clientWidth, H = host.clientHeight, x = W * (0.08 + Math.random() * 0.84), y = H * (o.top + Math.random() * o.span), y0 = H * o.from;
       const t = document.createElement("i"); t.className = "xn-trail"; t.style.left = x + "px"; t.style.top = y0 + "px"; host.appendChild(t);
       const anim = t.animate([{ transform: "translateY(0)", opacity: 0.2 }, { transform: `translateY(${y - y0}px)`, opacity: 1 }], { duration: 650 + Math.random() * 250, easing: "cubic-bezier(.25,.7,.4,1)" });

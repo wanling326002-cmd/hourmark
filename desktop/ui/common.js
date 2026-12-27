@@ -81,6 +81,7 @@
   let fpsTimer = null, fpsLast = 0, fpsRate = 0; const fpsOurs = new Set();
   const fpsTick = () => {
     const now = performance.now(), dt = now - fpsLast; fpsLast = now;
+    if (document.documentElement.classList.contains("hm-rest")) return; // resting: nothing moves, so nothing to step
     for (const a of document.getAnimations()) if (a.playState === "running") { a.pause(); fpsOurs.add(a); }
     for (const a of fpsOurs) {
       const t = a.effect && a.effect.target;
@@ -98,5 +99,12 @@
     if (want) { fpsRate = want; fpsLast = performance.now(); fpsTimer = setInterval(fpsTick, 1000 / want); }
   };
   window.applyFps = applyFps;
+  // Rest: when Hourmark isn't the window being used (a game in front, say), its moving decorations pause after a
+  // few seconds, so it takes no processor or graphics time in the background. They carry on, from where they
+  // were, the moment the window is used again. (A hidden or minimised window draws nothing anyway.)
+  let restTimer = null;
+  const setRest = (on) => document.documentElement.classList.toggle("hm-rest", on);
+  addEventListener("blur", () => { clearTimeout(restTimer); restTimer = setTimeout(() => setRest(true), 3000); });
+  addEventListener("focus", () => { clearTimeout(restTimer); setRest(false); });
   window.HM = { MIN, DAY, CATS, cat, esc, startOfDay, addDays, fmtHM, fmtShort, fmtClock, fmtTime, isoDay, minutesOf, minutesIn, relDay, ICONS };
 })();

@@ -299,7 +299,8 @@
   function fireworks(host, o, colors, reduce) {
     let timer = 0;
     const one = () => {
-      if (document.hidden || (reduce && reduce.matches) || !host.isConnected || !host.clientWidth) return;
+      // no new bursts while the page is hidden or the window rests in the background (common.js)
+      if (document.hidden || document.documentElement.classList.contains("hm-rest") || (reduce && reduce.matches) || !host.isConnected || !host.clientWidth) return;
       const W = host.clientWidth, H = host.clientHeight, x = W * (0.08 + Math.random() * 0.84), y = H * (o.top + Math.random() * o.span), y0 = H * o.from;
       const t = document.createElement("i"); t.className = "xn-trail"; t.style.left = x + "px"; t.style.top = y0 + "px"; host.appendChild(t);
       t.animate([{ transform: "translateY(0)", opacity: 0.2 }, { transform: `translateY(${y - y0}px)`, opacity: 1 }], { duration: 650 + Math.random() * 250, easing: "cubic-bezier(.25,.7,.4,1)" }).onfinish = () => { t.remove(); boom(host, x, y, o.size, colors); };

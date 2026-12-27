@@ -76,3 +76,5 @@ html.cur-on{cursor:var(--cur-def)}
 html.cur-on a[href],html.cur-on summary,html.cur-on label[for],html.cur-on select{cursor:var(--cur-ptr)}
 html.cur-on :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea){cursor:text}
 html.cur-kawaii :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea){cursor:-webkit-image-set(url("cursors/kawaii-text.png") 1x,url("cursors/kawaii-text@2x.png") 2x) 15 16,text}
+/* Resting (window not in use, see common.js): every animation holds still until the window is used again. */
+html.hm-rest *,html.hm-rest *::before,html.hm-rest *::after{animation-play-state:paused!important}

@@ -184,7 +184,7 @@
   function startShine() {
     if (typeof window === "undefined" || window.__vbShine) return;
     window.__vbShine = setInterval(() => {
-      if (document.hidden || !document.querySelector(".vbadge")) return;
+      if (document.hidden || document.documentElement.classList.contains("hm-rest") || !document.querySelector(".vbadge")) return;
       if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const r = document.documentElement;
       r.classList.add("vb-shine");
@@ -381,7 +381,8 @@
   function xnFireworks(host, o) {
     let timer = 0;
     const one = () => {
-      if (document.hidden || xnReduce.matches || !host.isConnected || !host.clientWidth) return;
+      // no new bursts while the page is hidden or the window rests in the background (common.js)
+      if (document.hidden || document.documentElement.classList.contains("hm-rest") || xnReduce.matches || !host.isConnected || !host.clientWidth) return;
       const W = host.clientWidth, H = host.clientHeight, x = W * (0.08 + Math.random() * 0.84), y = H * (o.top + Math.random() * o.span), y0 = H * o.from;
       const t = document.createElement("i"); t.className = "xn-trail"; t.style.left = x + "px"; t.style.top = y0 + "px"; host.appendChild(t);
       t.animate([{ transform: "translateY(0)", opacity: 0.2 }, { transform: `translateY(${y - y0}px)`, opacity: 1 }], { duration: 600 + Math.random() * 250, easing: "cubic-bezier(.25,.7,.4,1)" }).onfinish = () => { t.remove(); xnBoom(host, x, y, o.size); };

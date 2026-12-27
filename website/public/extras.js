@@ -26,6 +26,17 @@
   // has to update every one of them on every scrolled frame, which makes scrolling heavy on phones. The class goes
   // on the decorations themselves (not the page), so only they are restyled when it's switched.
   const HOLD = ".season-sky,.xn-sky,.xn-end,.season-garland,.hmp,.hmq,.vbx";
+
+  // Rest: when this browser window isn't the one being used (another window in front), every moving decoration
+  // holds still after a few seconds, so the page takes no processor or graphics time in the background. It
+  // carries on from the same spot the moment the window is used again. (Hidden tabs already stop on their own.)
+  const rest = document.createElement("style");
+  rest.textContent = "html.hm-rest *,html.hm-rest *::before,html.hm-rest *::after{animation-play-state:paused!important}";
+  document.head.appendChild(rest);
+  let restTimer = null;
+  const setRest = (on) => document.documentElement.classList.toggle("hm-rest", on);
+  addEventListener("blur", () => { clearTimeout(restTimer); restTimer = setTimeout(() => setRest(true), 3000); });
+  addEventListener("focus", () => { clearTimeout(restTimer); setRest(false); });
   const st = document.createElement("style");
   // only the kinds of element that move (not the hundreds of shapes inside their drawings), to keep the switch cheap
   st.textContent = ".hm-hold i,.hm-hold b,.hm-hold span,.hm-hold div,.hm-hold svg{animation-play-state:paused!important}";
