@@ -1,6 +1,6 @@
 // One door for every /api/... request, shared by both ways the site is hosted:
 //  - on Wix (src/pages/api/[...path].ts), Wix's own elevated access reaches the site's data;
-//  - on Cloudflare (src-cf/pages/api/[...path].ts), a Wix API key kept as a Cloudflare secret does.
+//  - on Cloudflare (cloudflare/src/pages/api/[...path].ts), a Wix API key kept as a Cloudflare secret does.
 // The real checks (who is asking, what they may do) are in admin-core.js. Admin reads and writes happen
 // only after the member's own sign-in token has been verified with Wix.
 import { createAdmin } from "./admin-core.js";
