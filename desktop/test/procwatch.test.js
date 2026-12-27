@@ -28,4 +28,17 @@ assert.deepStrictEqual(parseLine('{"full":false,"add":{"p":2,"n":"b.exe"},"del":
   assert.strictEqual(changes, 3);
   assert.ok(w.latest(), "a list that was just reported counts as current");
 }
+// Controller helper: reports are turned into "last used", nothing else is kept.
+{
+  const { PadWatch, SCRIPT } = require("../padwatch");
+  const w = new PadWatch({ isWin: false });
+  assert.strictEqual(w.idleSeconds(1000), Infinity);
+  w.ingest("ready", 0); assert.strictEqual(w.ok, true);
+  w.ingest("pad", 10000); assert.strictEqual(w.idleSeconds(70000), 60);
+  w.ingest("garbage", 80000); assert.strictEqual(w.idleSeconds(80000), 70);
+  w.start(); assert.strictEqual(w.child, null, "nothing starts off Windows");
+  const ps = new PadWatch({ isWin: true, spawn: () => { throw new Error("no powershell"); } });
+  ps.start(); assert.strictEqual(ps.ok, false, "a helper that can't start is given up on quietly");
+  assert.ok(/xinput1_4\.dll/.test(SCRIPT) && /\$parent = \d+/.test(SCRIPT));
+}
 console.log("procwatch tests passed");

@@ -83,6 +83,24 @@ class Wix {
     return items.map(fromRemote).filter((x) => x.s);
   }
 
+  // Older time for the yearly view: sessions from `from` up to `to`, games left out (the app keeps every
+  // game session already). Only read about once a day, and summed into minutes per day on this PC.
+  async sessionsBetween(from, to) {
+    const filter = { $and: [{ startedAt: { $gte: restValue(new Date(from)) } }, { startedAt: { $lt: restValue(new Date(to)) } }, { category: { $ne: "gaming" } }] };
+    const items = [];
+    for (let page = 0; page < 40; page++) {
+      const r = await this.request("/wix-data/v2/items/query", {
+        body: { dataCollectionId: COLLECTION, query: { filter, sort: [{ fieldName: "startedAt", order: "ASC" }], paging: { limit: 100, offset: page * 100 } } }
+      });
+      const got = (r && r.dataItems || []).map((d) => d.data || {});
+      items.push(...got);
+      const pm = r && r.pagingMetadata;
+      const more = pm && typeof pm.hasNext === "boolean" ? pm.hasNext : got.length >= 100;
+      if (!more) break;
+    }
+    return items.map(fromRemote).filter((x) => x.s && !x.running);
+  }
+
   async insert(rec) {
     const r = await this.request("/wix-data/v2/items", { body: { dataCollectionId: COLLECTION, dataItem: { data: toRemote(rec) } } });
     return r && r.dataItem && r.dataItem.data ? r.dataItem.data._id : null;

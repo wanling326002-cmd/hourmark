@@ -36,6 +36,7 @@
       "updater.js",
       "activity.js",
       "procwatch.js",
+      "padwatch.js",
       "startup.js",
       "foreground.js",
       "store.js",

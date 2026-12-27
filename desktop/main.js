@@ -17,9 +17,10 @@ const crypto = require("crypto");
 const http = require("http");
 const { Foreground, support: frontSupport } = require("./foreground");
 const { ProcessWatch } = require("./procwatch");
+const { PadWatch } = require("./padwatch");
 const { createStartup } = require("./startup");
 const { Wix, CLIENT_ID, ApiError } = require("./wix");
-const { Data, startOfDay, MIN, DAY } = require("./data");
+const { Data, startOfDay, lastWeekSummary, weeklyDue, MIN, DAY } = require("./data");
 
 const IS_LINUX = process.platform === "linux";
 const OS = process.platform === "win32" ? "win" : IS_LINUX ? "linux" : "mac"; // the screens use this for wording only
@@ -34,7 +35,8 @@ const DEMO = !!process.env.HOURMARK_DEMO;
 // In the installed app there's no built-in inspector, and the renderer can't be opened for poking at.
 const DEVTOOLS = !app.isPackaged;
 const CATS = { gaming: "Gaming", study: "Studies", focus: "Focus", series: "Series", youtube: "YouTube" };
-const PREFS = { goal: 120, goals: {}, reminder: { on: false, minutes: 180 }, theme: "system", seasonal: true, cursor: true, fpsAuto: true, fpsLimit: 60 };
+const PREFS = { goal: 120, goals: {}, reminder: { on: false, minutes: 180 }, theme: "system", seasonal: true, cursor: true, fpsAuto: true, fpsLimit: 60, away: { on: true, minutes: 10 }, weekly: true };
+const AWAY_CHOICES = [5, 10, 15, 30];
 // Frame rate: by default the screens animate at the refresh rate of the screen the window is on (detected, and
 // followed when the window moves to another screen). With "automatic" off, a limit from 15 to 720 frames a second.
 const FPS_MIN = 15, FPS_MAX = 720;
@@ -73,7 +75,7 @@ let library = [], playing = new Map(), quitting = false, trayHintShown = false, 
 const asset = (f) => path.join(__dirname, "assets", f);
 const ui = (f) => path.join(__dirname, "ui", f);
 const bg = () => (nativeTheme.shouldUseDarkColors ? "#121110" : "#F7F5F0");
-const prefs = () => ({ ...PREFS, ...(store.get("prefs") || {}), reminder: { ...PREFS.reminder, ...((store.get("prefs") || {}).reminder || {}) } });
+const prefs = () => ({ ...PREFS, ...(store.get("prefs") || {}), reminder: { ...PREFS.reminder, ...((store.get("prefs") || {}).reminder || {}) }, away: { ...PREFS.away, ...((store.get("prefs") || {}).away || {}) } });
 const notify = (title, body) => { if (Notification.isSupported()) new Notification({ title, body, icon: asset("icon.png") }).show(); };
 const fmtHM = (m) => { m = Math.round(m); const h = Math.floor(m / 60), mm = m % 60; return h ? (mm ? `${h}h ${mm}m` : `${h}h`) : `${mm}m`; };
 
@@ -114,7 +116,8 @@ function detectState() {
   return {
     supported: detector.IS_WIN || detector.IS_LINUX || DEMO,
     paused: !!store.get("paused"),
-    playing: [...playing.values()].map((g) => ({ name: g.name, source: g.source, since: g.startedAt })),
+    playing: [...playing.values()].filter((g) => !g.away).map((g) => ({ name: g.name, source: g.source, since: g.startedAt })),
+    away: [...playing.values()].filter((g) => g.away).map((g) => ({ name: g.name, source: g.source, since: g.away })),
     auto: auto && auto.cur ? [{ cat: auto.cur.cat, name: auto.cur.name, since: auto.cur.start }] : [],
     autoTrack: activity.normalize(store.get("autoTrack")),
     autoSupported: DEMO || frontSupport().ok,
@@ -167,6 +170,7 @@ function state() {
     account: { signedIn: api.signedIn(), name: m ? m.name : "", email: m ? m.email : "", photo: m ? store.get("photo") || "" : "", signingIn: !!signWin, ...verified() },
     sync: { online: data.online, syncing: !!data.syncing, lastSync: data.lastSync, waiting: data.outbox.length, error: data.lastError },
     sessions: data.view(),
+    older: data.olderDays(),
     detect: detectState(),
     iconsV: icons ? icons.version : 0,
     update: DEMO && process.env.HOURMARK_DEMO_UPDATE ? demoUpdate() : updater ? { ...updater.state } : null,
@@ -455,6 +459,7 @@ function signOut() {
 
 // ---------- Game tracking ----------
 function closeSession(g, endedAt) {
+  if (g.away) return; // that part was already saved when you went away
   const minutes = Math.round((endedAt - g.startedAt) / MIN);
   if (minutes >= 1) data.add({ c: "gaming", title: g.name.slice(0, 60), s: g.startedAt, e: endedAt, m: minutes, source: "desktop" });
 }
@@ -516,8 +521,10 @@ async function tick() {
   ticking = true;
   try {
     await scanGames().catch(() => {});
+    awayTick(Date.now());
     autoTick(Date.now());
     checkReminder();
+    checkWeekly();
     scheduleSend();
   } finally { ticking = false; }
 }
@@ -551,6 +558,43 @@ async function watchExits() {
     if (changed) { persistPlaying(); scheduleSend(); }
   } catch (e) {} finally { exitCheck = false; }
 }
+// ---------- Time away from a game ----------
+// With "Don't count time away" on (Settings), a game stops counting after some minutes without the keyboard,
+// the mouse or a controller (see padwatch.js), or as soon as the screen locks. What was played is saved then,
+// ending when you were last active; it counts again from the moment you're back, as a new session.
+const pads = new PadWatch();
+function inputIdleSeconds(now) {
+  if (process.env.HOURMARK_TEST_IDLE) { try { return Number(require("fs").readFileSync(process.env.HOURMARK_TEST_IDLE, "utf8")) || 0; } catch (e) { return 0; } }
+  if (DEMO) return 0;
+  let idle = 0;
+  try { idle = powerMonitor.getSystemIdleTime(); } catch (e) {}
+  return Math.min(idle, pads.idleSeconds(now));
+}
+function awayTick(now) {
+  const a = prefs().away, on = a.on && playing.size > 0;
+  if (on) pads.start(); else pads.stop();
+  if (!a.on) { // turned off while away: count from now on
+    for (const g of playing.values()) if (g.away) { delete g.away; g.startedAt = now; }
+    return;
+  }
+  if (!playing.size) return;
+  const idle = screenLocked ? Infinity : inputIdleSeconds(now), limit = (AWAY_CHOICES.includes(a.minutes) ? a.minutes : 10) * 60;
+  let changed = false;
+  for (const g of playing.values()) {
+    if (!g.away && idle >= limit) {
+      const lastActive = screenLocked ? now : now - idle * 1000;
+      closeSession(g, Math.max(g.startedAt, Math.min(now, lastActive)));
+      g.away = Math.max(g.startedAt, Math.min(now, lastActive));
+      changed = true;
+    } else if (g.away && idle < 30) {
+      g.startedAt = Math.min(now, Math.max(g.away, now - idle * 1000));
+      delete g.away;
+      changed = true;
+    }
+  }
+  if (changed) { persistPlaying(); scheduleSend(); }
+}
+
 // ---------- Automatic tracking for YouTube, series, studies and focus ----------
 // Off until the person turns a category on. Only the front window counts; a timer they start
 // themselves, a locked screen or sleep stops it, so nothing is counted twice.
@@ -626,11 +670,31 @@ function checkReminder() {
   const today = startOfDay(Date.now()), key = new Date(today).toDateString();
   if (store.get("remindedDay") === key) return;
   let min = data.sessions.filter((r) => r.c === "gaming" && r.s >= today).reduce((a, r) => a + (r.running ? (Date.now() - r.s) / MIN : r.m), 0);
-  for (const g of playing.values()) min += (Date.now() - Math.max(g.startedAt, today)) / MIN;
+  for (const g of playing.values()) if (!g.away) min += (Date.now() - Math.max(g.startedAt, today)) / MIN;
   if (min >= p.reminder.minutes) {
     store.set("remindedDay", key);
     notify(`You've played ${fmtHM(min)} today`, "Maybe time for a break? Hourmark keeps tracking either way.");
   }
+}
+
+// ---------- Weekly summary ----------
+// Once a week (on Monday morning, or the first time Hourmark runs before Thursday), one quiet notification sums
+// up last week, Monday to Sunday. Clicking it opens Insights. It can be turned off in Settings.
+function checkWeekly(now = Date.now()) {
+  if (!prefs().weekly || !api || !api.signedIn() || DEMO && !process.env.HOURMARK_DEMO_WEEKLY) return;
+  const key = weeklyDue(now, store.get("weeklyFor"));
+  if (!key) return;
+  if (!data.lastSync && !DEMO) return; // wait until the account's time is here
+  const w = lastWeekSummary(data.sessions, now);
+  store.set("weeklyFor", key);
+  if (w.total < 30) return; // a quiet week: nothing to say
+  const order = ["study", "focus", "gaming", "series", "youtube"].filter((c) => (w.per[c] || 0) >= 1);
+  const name = (c) => (c === "gaming" ? "Games" : CATS[c]);
+  const body = order.map((c) => `${name(c)} ${fmtHM(w.per[c])}`).join(" · ") + ". See more in Insights.";
+  if (!Notification.isSupported()) return;
+  const n = new Notification({ title: `Your week: ${fmtHM(w.total)} tracked`, body, icon: asset("icon.png") });
+  n.on("click", () => showWindow("insights"));
+  n.show();
 }
 
 // ---------- Tray ----------
@@ -642,6 +706,7 @@ function buildTray() {
   }
   const d = detectState(), r = data.running();
   const nowLine = d.playing.length ? "Playing " + d.playing.map((g) => g.name).join(", ")
+    : d.away.length ? `${d.away.map((g) => g.name).join(", ")} open · away, not counting`
     : r ? `${CATS[r.c]}${r.title ? " · " + r.title : ""} running`
     : d.auto.length ? `${CATS[d.auto[0].cat]} · ${d.auto[0].name}, noticed automatically`
     : d.paused ? "Game detection paused" : "Nothing running";
@@ -785,6 +850,9 @@ const actions = {
     else if (key === "cursorStyle" && ["auto", "calm", "ink", "sky", "pixel", "system", "kawaii"].includes(value)) { if (value === "kawaii" && verified().role !== "owner") return { ok: false }; p.cursorStyle = value; }
     else if (key === "fpsAuto") p.fpsAuto = !!value;
     else if (key === "fpsLimit" && Number(value) >= FPS_MIN && Number(value) <= FPS_MAX) p.fpsLimit = Math.round(Number(value));
+    else if (key === "awayOn") p.away = { ...prefs().away, on: !!value };
+    else if (key === "awayMinutes" && AWAY_CHOICES.includes(Number(value))) p.away = { ...prefs().away, minutes: Number(value) };
+    else if (key === "weekly") p.weekly = !!value;
     else if (key === "goals") { p.goals = cleanGoals(value); store.set("goalsUnsaved", true); saveGoals(p.goals); }
     else return { ok: false };
     store.set("prefs", p);
@@ -958,4 +1026,4 @@ app.whenReady().then(async () => {
 });
 app.on("window-all-closed", () => { /* stay in the tray */ });
 app.on("before-quit", () => { quitting = true; });
-app.on("will-quit", () => { procWatch.stop(); if (front) front.stop(); });
+app.on("will-quit", () => { procWatch.stop(); pads.stop(); if (front) front.stop(); });

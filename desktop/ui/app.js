@@ -15,7 +15,7 @@
     len: Number(safeGet("hm-len")) || 0,
     gamesTab: "played", game: null,
     month: startOfDay(new Date(new Date().getFullYear(), new Date().getMonth(), 1)),
-    day: startOfDay(Date.now()), filter: null, todayFilter: null,
+    day: startOfDay(Date.now()), filter: null, todayFilter: null, ifilter: null,
     addCat: "gaming"
   };
   document.getElementById("icons").innerHTML = HM.ICONS;
@@ -243,7 +243,7 @@
   // ---------- navigation ----------
   function go(view) {
     if (view === "games:pc") { ui.gamesTab = "pc"; view = "games"; }
-    if (!["today", "games", "history", "profile", "settings"].includes(view)) return;
+    if (!["today", "games", "history", "insights", "profile", "settings"].includes(view)) return;
     ui.view = view;
     $$(".nav [data-view]").forEach((b) => { if (b.dataset.view === view) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $$(".view").forEach((v) => { v.hidden = v.dataset.v !== view; });
@@ -253,7 +253,7 @@
   }
   window.hm.onGo(go);
   document.addEventListener("keydown", (e) => {
-    if (e.ctrlKey && !e.shiftKey && !e.altKey && ["1", "2", "3", "4", "5"].includes(e.key)) { e.preventDefault(); go(["today", "games", "history", "profile", "settings"][+e.key - 1]); }
+    if (e.ctrlKey && !e.shiftKey && !e.altKey && ["1", "2", "3", "4", "5", "6"].includes(e.key)) { e.preventDefault(); go(["today", "games", "history", "insights", "profile", "settings"][+e.key - 1]); }
   });
 
   // ---------- render ----------
@@ -518,6 +518,7 @@
     if (ui.view === "today") renderToday();
     else if (ui.view === "games") renderGames();
     else if (ui.view === "history") renderHistory();
+    else if (ui.view === "insights") renderInsights();
     else if (ui.view === "profile") renderProfile();
     else renderSettings();
     tickLive();
@@ -646,13 +647,17 @@
   function renderNow() {
     const el = $("#t-now"), r = running(), games = playing();
     const autos = autoNow();
-    const key = JSON.stringify([games.map((g) => [g.name, g.since]), autos.map((a) => [a.cat, a.name, a.since]), r && [r.lid, r.c, r.title, r.s, r.planned], ui.pick, ui.len, S.detect.paused, S.detect.supported]);
+    const away = (S.detect.away || []);
+    const key = JSON.stringify([games.map((g) => [g.name, g.since]), away.map((g) => [g.name, g.since]), autos.map((a) => [a.cat, a.name, a.since]), r && [r.lid, r.c, r.title, r.s, r.planned], ui.pick, ui.len, S.detect.paused, S.detect.supported]);
     if (el._key === key) return;
     el._key = key;
     const title = $("#s-title") ? $("#s-title").value : "";
     let html = games.map((g) => `<div class="now-card live" data-key="g:${esc(g.name)}" style="--cat:var(--c-gaming)">
       <div class="now-top"><span class="dot-live"><i></i></span><span class="eyebrow">Playing now · detected automatically</span></div>
       <div class="now-main"><div><h2 class="now-title">${esc(g.name)}</h2><p class="now-sub">Started ${fmtTime(g.since)}${g.source ? " · " + esc(g.source) : ""}. Saved to your account when you close the game.</p></div><div class="now-clock">${clockHTML(g.since)}</div></div></div>`).join("");
+    html += away.map((g) => `<div class="now-card away" data-key="w:${esc(g.name)}" style="--cat:var(--c-gaming)">
+      <div class="now-top"><span class="eyebrow">Away · not counting</span></div>
+      <div class="now-main"><div><h2 class="now-title">${esc(g.name)}</h2><p class="now-sub">Still open, but you've been away since ${fmtTime(g.since)}, so that time isn't counted. It picks up again when you're back.</p></div></div></div>`).join("");
     html += autos.map((a) => { const c = cat(a.cat); return `<div class="now-card live" data-key="a:${esc(a.cat + a.name)}" style="--cat:${catVar(a.cat)}">
       <div class="now-top"><span class="dot-live"><i></i></span><span class="eyebrow">${esc(c.name)} · noticed automatically</span></div>
       <div class="now-main"><div><h2 class="now-title">${esc(a.name)}</h2><p class="now-sub">Since ${fmtTime(a.since)}. It's saved when you move on to something else. Starting a timer yourself takes over.</p></div><div class="now-clock">${clockHTML(a.since)}</div></div></div>`; }).join("");
@@ -806,6 +811,132 @@
           <ul class="list">${dl.length ? dl.map((r) => rowHTML(r, false)).join("") : '<li class="empty" style="display:block">No sessions on this day.</li>'}</ul></article></div>`);
   }
 
+  // ---------- Insights ----------
+  // Patterns in your time, worked out here from your own sessions: streaks, a year of days, the last 7 days
+  // next to the 7 before, when in the day and week your time goes, and your games of the last 30 days.
+  // Days older than History's three months come as totals per day (S.older), kept by the app.
+  const YEAR = 364;
+  function perDay(list, now, id) {
+    const out = new Map();
+    for (const r of list) {
+      if (id && r.c !== id) continue;
+      const end = r.running ? now : (r.e || r.s + (r.m || 0) * MIN);
+      for (let d = startOfDay(r.s); d < end; d = addDays(d, 1)) {
+        const m = minutesIn(r, d, addDays(d, 1), now);
+        if (m > 0) { const k = isoDay(d); out.set(k, (out.get(k) || 0) + m); }
+      }
+    }
+    for (const [k, cats] of Object.entries(S.older || {})) {
+      const m = id ? (cats[id] || 0) : Object.values(cats).reduce((a, b) => a + b, 0);
+      if (m > 0) out.set(k, (out.get(k) || 0) + m);
+    }
+    return out;
+  }
+  function streaks(days, today) {
+    const has = (t) => (days.get(isoDay(t)) || 0) >= 1;
+    const todayDone = has(today);
+    let cur = 0;
+    for (let d = todayDone ? today : addDays(today, -1); has(d) && cur <= YEAR; d = addDays(d, -1)) cur++;
+    let best = 0, run = 0, bestEnd = 0;
+    for (let i = YEAR; i >= 0; i--) { const t = addDays(today, -i); if (has(t)) { run++; if (run > best) { best = run; bestEnd = t; } } else run = 0; }
+    return { cur, todayDone, best, bestEnd };
+  }
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
+  const dateShort = (t) => new Date(t).toLocaleDateString([], { month: "short", day: "numeric" });
+  function heatHTML(days, today, id) {
+    const monday = (t) => addDays(t, -((new Date(t).getDay() + 6) % 7));
+    const start = addDays(monday(today), -52 * 7), earliest = startOfDay(new Date(new Date(today).getFullYear(), new Date(today).getMonth() - 2, 1));
+    const vals = [...days.entries()].filter(([k, m]) => m >= 1).map(([, m]) => m).sort((a, b) => a - b);
+    const ref = vals.length ? vals[Math.min(vals.length - 1, Math.floor(vals.length * 0.9))] : 60;
+    const level = (m) => (m < 1 ? 0 : m < ref * 0.25 ? 1 : m < ref * 0.5 ? 2 : m < ref * 0.8 ? 3 : 4);
+    let cells = "", months = "", lastMonth = -1;
+    for (let w = 0; w < 53; w++) {
+      const wk = addDays(start, w * 7), mo = new Date(wk).getMonth();
+      if (mo !== lastMonth && w < 51) { months += `<span style="grid-column:${w + 1}">${new Date(wk).toLocaleDateString([], { month: "short" })}</span>`; lastMonth = mo; }
+      for (let d = 0; d < 7; d++) {
+        const t = addDays(wk, d);
+        if (t > today) { cells += '<i class="fut"></i>'; continue; }
+        const m = days.get(isoDay(t)) || 0, l = level(m), open = t >= earliest;
+        cells += `<i style="--l:${l}"${open ? ` data-hday="${t}"` : ""} data-tip="<b>${esc(new Date(t).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric", year: "numeric" }))}</b><br>${m >= 1 ? fmtHM(m) : "Nothing tracked"}"${t === today ? ' class="today"' : ""}></i>`;
+      }
+    }
+    const what = id ? cat(id).name.toLowerCase() : "tracked time";
+    return `<div class="heat" style="--hc:${id ? catVar(id) : "var(--accent)"}"><div class="heat-months" aria-hidden="true">${months}</div>
+      <div class="heat-body"><div class="heat-wd" aria-hidden="true"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span></span></div>
+      <div class="heat-grid" role="img" aria-label="Every day of the last year, darker on days with more ${esc(what)}.">${cells}</div></div>
+      <div class="heat-legend" aria-hidden="true"><span>Less</span>${[0, 1, 2, 3, 4].map((l) => `<i style="--l:${l}"></i>`).join("")}<span>More</span></div></div>`;
+  }
+  function weekCompareHTML(list, today, now) {
+    const a0 = addDays(today, -6), a1 = addDays(today, 1), b0 = addDays(today, -13);
+    const rows = CATS.map((c) => ({ c, now: sumIn(list, a0, a1, now, c.id), before: sumIn(list, b0, a0, now, c.id) })).filter((x) => x.now >= 1 || x.before >= 1);
+    const tNow = rows.reduce((s, x) => s + x.now, 0), tBefore = rows.reduce((s, x) => s + x.before, 0);
+    const diff = (n, b) => { const d = Math.round(n - b); return Math.abs(d) < 5 ? "about the same" : `${fmtHM(Math.abs(d))} ${d > 0 ? "more" : "less"}`; };
+    const mx = Math.max(60, ...rows.map((x) => Math.max(x.now, x.before)));
+    return `<div class="card-head"><h3>Your week</h3><span class="eyebrow">Last 7 days · the 7 before</span></div>
+      ${rows.length ? `<p class="wk-total"><strong>${fmtHM(tNow)}</strong> in the last 7 days, ${diff(tNow, tBefore)}${Math.abs(Math.round(tNow - tBefore)) < 5 ? " as" : " than"} the 7 days before.</p>
+      <ul class="wk-list">${rows.map((x) => `<li style="--cat:${catVar(x.c.id)}"><span class="wk-name"><i></i>${x.c.name}</span>
+        <span class="wk-bars" role="img" aria-label="${x.c.name}: ${fmtHM(x.now)} in the last 7 days, ${fmtHM(x.before)} in the 7 before"><b style="width:${(x.now / mx * 100).toFixed(1)}%"></b><s style="width:${(x.before / mx * 100).toFixed(1)}%"></s></span>
+        <span class="wk-num"><strong>${fmtHM(x.now)}</strong><small>${diff(x.now, x.before)}</small></span></li>`).join("")}</ul>
+      <p class="wk-key" aria-hidden="true"><span><i class="k-now"></i>Last 7 days</span><span><i class="k-before"></i>The 7 before</span></p>`
+      : '<p class="empty">Nothing tracked in the last two weeks yet.</p>'}`;
+  }
+  function rhythmHTML(list, today, now, id) {
+    const from = addDays(today, -83), to = addDays(today, 1); // 12 weeks
+    const hours = Array(24).fill(0), wd = Array(7).fill(0);
+    for (const r of list) {
+      if (id && r.c !== id) continue;
+      const s = Math.max(r.s, from), e = Math.min(r.running ? now : (r.e || r.s + (r.m || 0) * MIN), to);
+      for (let t = s; t < e; ) {
+        const d = new Date(t), next = new Date(d); next.setMinutes(0, 0, 0); next.setHours(d.getHours() + 1);
+        const m = (Math.min(e, next.getTime()) - t) / MIN;
+        hours[d.getHours()] += m; wd[(d.getDay() + 6) % 7] += m;
+        t = next.getTime();
+      }
+    }
+    const total = hours.reduce((a, b) => a + b, 0);
+    if (total < 30) return `<div class="card-head"><h3>When your time goes</h3><span class="eyebrow">Last 12 weeks</span></div><p class="empty">Once you've tracked a little more, this shows the hours and days you're most active.</p>`;
+    // the busiest three hours in a row (wrapping past midnight)
+    let peak = 0, at = 0;
+    for (let h = 0; h < 24; h++) { const m = hours[h] + hours[(h + 1) % 24] + hours[(h + 2) % 24]; if (m > peak) { peak = m; at = h; } }
+    const hh = (h) => String(h % 24).padStart(2, "0") + ":00";
+    const hm = Math.max(...hours), wm = Math.max(...wd), names = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"];
+    const topDay = wd.indexOf(wm);
+    return `<div class="card-head"><h3>When your time goes</h3><span class="eyebrow">Last 12 weeks</span></div>
+      <p class="rh-say">Busiest between <strong>${hh(at)} and ${hh(at + 3)}</strong>, and on <strong>${names[topDay]}</strong> (${fmtHM(wm / 12)} on average).</p>
+      <div class="rh-hours" role="img" aria-label="Time by hour of the day">${hours.map((m, h) => `<i class="${m < 1 ? "z" : ""}" style="height:${m < 1 ? 3 : Math.max(6, (m / hm) * 100).toFixed(0)}%" data-tip="${String(h).padStart(2, "0")}:00 – ${String((h + 1) % 24).padStart(2, "0")}:00<br>${fmtHM(m / 12)} a week on average"></i>`).join("")}</div>
+      <div class="rh-axis" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+      <div class="rh-days" role="img" aria-label="Time by day of the week">${wd.map((m, i) => `<div data-tip="${names[i]}: ${fmtHM(m / 12)} on average"><i class="${m < 1 ? "z" : ""}" style="height:${m < 1 ? 3 : Math.max(6, (m / wm) * 100).toFixed(0)}%"></i><span>${names[i].slice(0, 3)}</span></div>`).join("")}</div>`;
+  }
+  function topGamesHTML(now, today) {
+    const from = addDays(today, -29), to = addDays(today, 1);
+    const games = library(now).map((g) => {
+      const list = g.list.filter((r) => minutesIn(r, from, to, now) > 0), done = list.filter((r) => !r.running);
+      return { g, m: sumIn(list, from, to, now), n: list.length, avg: done.length ? done.reduce((a, r) => a + r.m, 0) / done.length : 0 };
+    }).filter((x) => x.m >= 1).sort((a, b) => b.m - a.m).slice(0, 5);
+    const mx = Math.max(1, ...games.map((x) => x.m));
+    return `<div class="card-head"><h3>Your games</h3><span class="eyebrow">Last 30 days</span></div>
+      ${games.length ? `<ul class="tg-list">${games.map((x) => `<li><button type="button" data-igame="${esc(x.g.key)}">${cover(x.g.name, "cover sm")}<span class="tg-name"><b>${esc(x.g.name)}</b><small>${plural(x.n, "session")}${x.avg ? " · " + fmtHM(x.avg) + " on average" : ""}</small></span><span class="tg-bar"><i style="width:${(x.m / mx * 100).toFixed(1)}%"></i></span><span class="tg-tot">${fmtHM(x.m)}</span></button></li>`).join("")}</ul>`
+      : '<p class="empty">No games in the last 30 days.</p>'}`;
+  }
+  function renderInsights() {
+    const v = $("#v-insights"), now = Date.now(), today = startOfDay(now), f = ui.ifilter, list = all(now);
+    const days = perDay(list, now, f), st = streaks(days, today);
+    const keys = [...days.keys()].filter((k) => days.get(k) >= 1).sort(), first = keys.length ? startOfDay(new Date(keys[0] + "T00:00")) : today;
+    const span = Math.min(YEAR + 1, Math.round((today - Math.max(first, addDays(today, -YEAR))) / DAY) + 1);
+    const active = keys.filter((k) => startOfDay(new Date(k + "T00:00")) >= addDays(today, -YEAR)).length;
+    const name = f ? cat(f).name.toLowerCase() : "tracked time";
+    const fl = `<div class="history-filters" role="group" aria-label="Show"><button type="button" data-ifilter="" aria-pressed="${!f}">Everything</button>${CATS.map((c) => `<button type="button" data-ifilter="${c.id}" aria-pressed="${f === c.id}" style="--cat:${catVar(c.id)}"><i></i>${c.name}</button>`).join("")}</div>`;
+    const stats = `<div class="stats">
+      <div class="stat"><span class="eyebrow">Current streak</span><strong>${plural(st.cur, "day")}</strong><small>${!st.cur ? "None going right now" : st.todayDone ? "In a row, including today" : "In a row, up to yesterday"}</small></div>
+      <div class="stat"><span class="eyebrow">Best streak</span><strong>${plural(st.best, "day")}</strong><small>${!st.best ? "In the last year" : st.best === st.cur && st.cur ? "That's this one" : "Ended " + dateShort(st.bestEnd)}</small></div>
+      <div class="stat"><span class="eyebrow">Active days</span><strong>${active}</strong><small>${span > YEAR ? "of the last 365" : `of ${plural(span, "day")} since you started`}</small></div>
+      <div class="stat"><span class="eyebrow">Daily average</span><strong>${fmtHM(active ? [...days.entries()].filter(([k]) => startOfDay(new Date(k + "T00:00")) >= addDays(today, -YEAR)).reduce((a, [, m]) => a + m, 0) / active : 0)}</strong><small>On days with ${esc(name)}</small></div></div>`;
+    put(v, `<header class="page-head"><div><p class="eyebrow">Patterns in your time</p><h1>Insights</h1></div></header>${fl}${stats}
+      <article class="card"><div class="card-head"><h3>The last year</h3><span class="eyebrow">${f ? esc(cat(f).name) : "Everything"}</span></div>${heatHTML(days, today, f)}</article>
+      <div class="ins-grid"><article class="card">${weekCompareHTML(list, today, now)}</article><article class="card">${rhythmHTML(list, today, now, f)}</article></div>
+      ${!f || f === "gaming" ? `<article class="card" style="margin-top:16px">${topGamesHTML(now, today)}</article>` : ""}`);
+  }
+
   // ---------- Settings ----------
   // Settings: what else Hourmark notices on its own (off until turned on, per category).
   const AUTO_TEXT = {
@@ -922,13 +1053,15 @@
     put(v, `<header class="page-head"><div><p class="eyebrow">Hourmark for ${osName()}</p><h1>Settings</h1></div></header><div class="settings">
       <article class="card"><h3>Tracking</h3>
         <div class="setrow"><div><strong>Track games automatically</strong><small>Notices when a game is open and saves the session when you close it.</small></div><input type="checkbox" class="switch" role="switch" data-toggle="setPaused" aria-label="Track games automatically"${S.detect.paused ? "" : " checked"}${S.detect.supported ? "" : " disabled"}></div>
+        <div class="setrow"><div><strong>Don't count time away</strong><small>A game stops counting when you haven't touched the keyboard${isLinux() ? " or mouse" : ", mouse or an Xbox-style controller"} for a while, or when the screen locks, and picks up again when you're back.</small></div><div style="display:flex;gap:12px;align-items:center"><select class="input" data-pref="awayMinutes" aria-label="Away after"${p.away && p.away.on ? "" : " disabled"}>${[5, 10, 15, 30].map((m) => `<option value="${m}"${p.away && p.away.minutes === m ? " selected" : ""}>after ${m}m</option>`).join("")}</select><input type="checkbox" class="switch" role="switch" data-toggle="awayOn" aria-label="Don't count time away from a game"${p.away && p.away.on ? " checked" : ""}></div></div>
         <div class="setrow"><div><strong>${isLinux() ? "Start when I sign in" : "Start with Windows"}</strong><small>${isLinux() ? "Opens quietly in the background, so no game goes untracked." : "Opens quietly next to the clock, so no game goes untracked."}</small></div><input type="checkbox" class="switch" role="switch" data-toggle="setLogin" aria-label="${isLinux() ? "Start when I sign in" : "Start with Windows"}"${p.openAtLogin ? " checked" : ""}></div>
         <div class="setrow"><div><strong>Which games</strong><small>Turn off games you don't want tracked, or add one Hourmark doesn't find.</small></div><button type="button" class="btn ghost" data-goto="games:pc">Manage games</button></div></article>
       ${autoCardHTML()}
       <article class="card"><h3>Goals and reminders</h3>
         <div class="setrow"><div><strong>Daily goal</strong><small>Studies and focus together. Shown on Today.</small></div><select class="input" data-pref="goal" aria-label="Daily goal">${opts([30, 60, 90, 120, 180, 240, 300, 360], p.goal)}</select></div>
         <div class="setrow setrow-stack" id="set-goals"><div><strong>Weekly goals</strong><small>Hours a week for each kind of time. Leave one empty for no goal. Saved to your account, so the website shows them too.</small></div><div class="wg-edit">${goalRowsHTML(p.goals || {})}</div></div>
-        <div class="setrow"><div><strong>Gaming reminder</strong><small>A gentle notification once you've played this long in a day.</small></div><div style="display:flex;gap:12px;align-items:center"><select class="input" data-pref="reminderMinutes" aria-label="Remind after"${p.reminder.on ? "" : " disabled"}>${opts([60, 90, 120, 180, 240, 300, 360], p.reminder.minutes)}</select><input type="checkbox" class="switch" role="switch" data-toggle="reminderOn" aria-label="Gaming reminder"${p.reminder.on ? " checked" : ""}></div></div></article>
+        <div class="setrow"><div><strong>Gaming reminder</strong><small>A gentle notification once you've played this long in a day.</small></div><div style="display:flex;gap:12px;align-items:center"><select class="input" data-pref="reminderMinutes" aria-label="Remind after"${p.reminder.on ? "" : " disabled"}>${opts([60, 90, 120, 180, 240, 300, 360], p.reminder.minutes)}</select><input type="checkbox" class="switch" role="switch" data-toggle="reminderOn" aria-label="Gaming reminder"${p.reminder.on ? " checked" : ""}></div></div>
+        <div class="setrow"><div><strong>Weekly summary</strong><small>One quiet notification on Monday morning with last week's time. More in Insights.</small></div><input type="checkbox" class="switch" role="switch" data-toggle="weekly" aria-label="Weekly summary"${p.weekly !== false ? " checked" : ""}></div></article>
       <article class="card"><h3>Appearance</h3>
         <div class="setrow"><div><strong>Theme</strong><small>System follows your ${isLinux() ? "desktop's" : "Windows"} setting.</small></div><div class="seg" role="radiogroup" aria-label="Theme">${[["system", "System"], ["light", "Light"], ["dark", "Dark"]].map(([k, l]) => `<button type="button" role="radio" aria-checked="${p.theme === k}" data-theme="${k}">${l}</button>`).join("")}</div></div>
         ${fpsRowsHTML(p)}
@@ -1043,6 +1176,9 @@
     const rp = t.closest("[data-rmprog]"); if (rp) { await act("removeProgram", rp.dataset.rmprog); return; }
     const mo = t.closest("[data-month]"); if (mo) { const d = new Date(ui.month); ui.month = startOfDay(new Date(d.getFullYear(), d.getMonth() + Number(mo.dataset.month), 1)); const last = startOfDay(new Date(new Date(ui.month).getFullYear(), new Date(ui.month).getMonth() + 1, 0)); ui.day = Math.min(last, startOfDay(Date.now())); render(true); return; }
     const dy = t.closest("[data-day]"); if (dy) { ui.day = Number(dy.dataset.day); render(true); return; }
+    const ifl = t.closest("[data-ifilter]"); if (ifl) { ui.ifilter = ifl.dataset.ifilter || null; render(true); return; }
+    const hd = t.closest("[data-hday]"); if (hd) { const d = Number(hd.dataset.hday); ui.day = d; ui.month = startOfDay(new Date(new Date(d).getFullYear(), new Date(d).getMonth(), 1)); ui.filter = ui.ifilter; go("history"); return; }
+    const ig = t.closest("[data-igame]"); if (ig) { ui.game = ig.dataset.igame; ui.gamesTab = "played"; go("games"); return; }
     const fl = t.closest("[data-filter]"); if (fl) { ui.filter = fl.dataset.filter || null; render(true); return; }
     const tfl = t.closest("[data-tfilter]"); if (tfl) { ui.todayFilter = tfl.dataset.tfilter || null; render(true); return; }
     const th = t.closest("button[data-theme]"); /* the page itself carries data-theme too */ if (th) { await act("setPref", "theme", th.dataset.theme); return; }
@@ -1082,6 +1218,8 @@
       await act("setPref", "goals", readGoals()); toast("Weekly goals saved.");
     }
     else if (t.dataset.toggle === "reminderOn") await act("setPref", "reminderOn", t.checked);
+    else if (t.dataset.toggle === "awayOn") await act("setPref", "awayOn", t.checked);
+    else if (t.dataset.toggle === "weekly") await act("setPref", "weekly", t.checked);
     else if (t.dataset.pref) await act("setPref", t.dataset.pref, Number(t.value));
     else if (t.dataset.track) await act("setIgnored", t.dataset.track, !t.checked);
     else if (t.dataset.auto) { if (t.checked) ui.autoOpen = t.dataset.auto; await act("setAuto", t.dataset.auto, t.checked); if (t.checked) toast(`${AUTO_TEXT[t.dataset.auto][0]} is now noticed automatically.`); }

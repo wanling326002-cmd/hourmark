@@ -19,7 +19,7 @@ function api(tokens) {
   const add = (c, title, s, m, source = "timer") => { const id = crypto.randomUUID(); remote.set(id, { id, c, title, s, e: s + m * MIN, m, running: false, source }); };
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const games = ["Elden Ring", "Hades II", "Forza Horizon 5", "Stardew Valley", "Counter-Strike 2"];
-  for (let d = 75; d >= 0; d--) {
+  for (let d = 364; d >= 0; d--) {
     const day = today.getTime() - d * DAY;
     if (d === 0) {
       add("study", "Organic chemistry", day + 9 * 3600e3 + 10 * MIN, 52);
@@ -29,7 +29,9 @@ function api(tokens) {
       add("series", "Severance", day + 17 * 3600e3 + 40 * MIN, 47);
       continue;
     }
-    if (rnd() < 0.85) add("study", ["Organic chemistry", "Spanish", "Statistics"][Math.floor(rnd() * 3)], day + (8 + rnd() * 3) * 3600e3, Math.round(30 + rnd() * 90));
+    // a quieter stretch in the summer, so the year view has some shape
+    const quiet = d > 150 && d < 200 ? 0.35 : 1;
+    if (rnd() < 0.85 * quiet) add("study", ["Organic chemistry", "Spanish", "Statistics"][Math.floor(rnd() * 3)], day + (8 + rnd() * 3) * 3600e3, Math.round(30 + rnd() * 90));
     if (rnd() < 0.7) add("focus", ["Portfolio site", "Thesis draft", "Reading"][Math.floor(rnd() * 3)], day + (11 + rnd() * 3) * 3600e3, Math.round(40 + rnd() * 110));
     if (rnd() < 0.6) add("gaming", games[Math.floor(rnd() * rnd() * games.length)], day + (19 + rnd() * 2) * 3600e3, Math.round(35 + rnd() * 140), rnd() < 0.8 ? "desktop" : "manual");
     if (rnd() < 0.5) add("series", ["Severance", "The Bear", "Shogun"][Math.floor(rnd() * 3)], day + (21 + rnd()) * 3600e3, Math.round(25 + rnd() * 60));
@@ -47,6 +49,7 @@ function api(tokens) {
     signedIn: () => { const t = tokens.load(); return !!(t && t.refreshToken); },
     async me() { await later(); return { name: "Alex", email: "alex@example.com" }; },
     async sessionsFor(since) { await later(); return [...remote.values()].filter((r) => r.s >= since || r.c === "gaming" || r.running).map((r) => ({ ...r })); },
+    async sessionsBetween(from, to) { await later(); return [...remote.values()].filter((r) => r.s >= from && r.s < to && r.c !== "gaming" && !r.running).map((r) => ({ ...r })); },
     async insert(r) { await later(); const id = crypto.randomUUID(); remote.set(id, { ...r, id }); return id; },
     async patch(id, r) { await later(); remote.set(id, { ...r, id }); },
     async remove(id) { await later(); remote.delete(id); },

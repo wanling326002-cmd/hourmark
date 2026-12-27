@@ -631,3 +631,59 @@ html.xn-day .main{background:transparent}
 .cur-txt{display:flex;flex-direction:column;min-width:0}
 .cur-txt strong{font-size:.95rem;font-weight:600}
 .cur-txt small{font-size:.8rem;color:var(--ink-3)}
+/* Insights: a year of days, the last two weeks side by side, the hours and days your time goes, your games */
+.heat{--cell:minmax(0,1fr)}
+.heat-months{display:grid;grid-template-columns:repeat(53,var(--cell));gap:3px;margin:0 0 6px 34px;font:400 .62rem var(--mono);color:var(--ink-3);letter-spacing:.04em}
+.heat-months span{white-space:nowrap;overflow:visible}
+.heat-body{display:flex;gap:8px}
+.heat-wd{display:grid;grid-template-rows:repeat(7,1fr);gap:3px;width:26px;flex:none;font:400 .6rem var(--mono);color:var(--ink-3);align-items:center}
+.heat-grid{flex:1;min-width:0;display:grid;grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-auto-columns:var(--cell);gap:3px}
+.heat-grid i,.heat-legend i{display:block;aspect-ratio:1;border-radius:3px;background:color-mix(in srgb,var(--hc) calc(var(--l,0) * 22%),var(--wash))}
+.heat-grid i[style*="--l:0"]{background:var(--wash)}
+.heat-grid i.fut{background:transparent}
+.heat-grid i[data-hday]{cursor:var(--cur-ptr,pointer)}
+.heat-grid i.today{box-shadow:0 0 0 1.5px var(--ink) inset}
+.heat-legend{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:12px;font:400 .66rem var(--mono);color:var(--ink-3)}
+.heat-legend i{width:11px;--hc:inherit}
+.heat-legend span{margin:0 4px}
+.ins-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;align-items:start}
+.wk-total{margin:0 0 14px;color:var(--ink-2);font-size:.9rem}
+.wk-total strong{color:var(--ink);font-weight:600}
+.wk-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.wk-list li{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:12px}
+.wk-name{display:flex;align-items:center;gap:8px;font-size:.86rem}
+.wk-name i{width:8px;height:8px;border-radius:50%;background:var(--cat);flex:none}
+.wk-bars{display:grid;gap:3px}
+.wk-bars b,.wk-bars s{display:block;height:7px;border-radius:4px;min-width:2px;text-decoration:none}
+.wk-bars b{background:var(--cat)}
+.wk-bars s{background:color-mix(in srgb,var(--cat) 30%,var(--wash))}
+.wk-num{text-align:right;min-width:86px}
+.wk-num strong{display:block;font:600 .92rem var(--body);font-variant-numeric:tabular-nums}
+.wk-num small{display:block;color:var(--ink-2);font-size:.74rem}
+.wk-key{display:flex;gap:14px;margin:14px 0 0;font:400 .66rem var(--mono);color:var(--ink-3)}
+.wk-key span{display:inline-flex;align-items:center;gap:6px}
+.wk-key i{width:14px;height:6px;border-radius:3px;background:var(--ink-2)}
+.wk-key i.k-before{background:color-mix(in srgb,var(--ink-2) 30%,var(--wash))}
+.rh-say{margin:0 0 14px;color:var(--ink-2);font-size:.9rem}
+.rh-say strong{color:var(--ink);font-weight:600}
+.rh-hours{display:flex;align-items:flex-end;gap:2px;height:70px}
+.rh-hours i{flex:1;min-height:3px;border-radius:3px 3px 1px 1px;background:color-mix(in srgb,var(--accent) 75%,transparent)}
+.rh-hours i.z,.rh-days i.z{background:var(--rule)}
+.rh-axis{display:flex;justify-content:space-between;margin:5px 0 16px;font:400 .6rem var(--mono);color:var(--ink-3)}
+.rh-days{display:flex;align-items:flex-end;gap:8px;height:74px;padding-bottom:16px}
+.rh-days div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.rh-days i{display:block;border-radius:5px 5px 2px 2px;background:color-mix(in srgb,var(--accent) 75%,transparent);min-height:3px}
+.rh-days span{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);font:400 .6rem var(--mono);color:var(--ink-3)}
+.tg-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.tg-list button{width:100%;display:grid;grid-template-columns:auto minmax(0,1.2fr) 1fr auto;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;border:0;background:transparent;text-align:left;color:inherit}
+.tg-list button:hover{background:var(--wash)}
+.tg-name{min-width:0}
+.tg-name b{display:block;font-weight:600;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-name small{display:block;color:var(--ink-2);font-size:.76rem}
+.tg-bar{height:7px;border-radius:4px;background:var(--wash);overflow:hidden}
+.tg-bar i{display:block;height:100%;border-radius:4px;background:var(--c-gaming)}
+.tg-tot{font:600 .9rem var(--body);font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
+.now-card.away{opacity:.85}
+.now-card.away .now-title{color:var(--ink-2)}
+@media (max-width:980px){.ins-grid{grid-template-columns:1fr}}
+@media (max-width:860px){.heat-months{display:none}.heat-wd{display:none}}
