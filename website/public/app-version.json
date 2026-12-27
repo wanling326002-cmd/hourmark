@@ -1,18 +1,18 @@
 {
-  "version": "0.2.66",
-  "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_0d67d7febbe249d59fa70dd005c93784.zip?dn=Hourmark-Setup-0.2.66.zip",
-  "sha256": "78b452e590b81e5ab9537b9cbdfd6b8c1fb5968d9b36f8bb85ea36265e533fa0",
-  "size": 84348688,
+  "version": "0.2.67",
+  "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_b7bbc17aa6d54c8f8fb291fb38e71196.zip?dn=Hourmark-Setup-0.2.67.zip",
+  "sha256": "abfd4046fee4f7e5429d39ad083a89e69cbd103dc2b208b37ded7e1e9ddabb06",
+  "size": 84312587,
   "patch": {
-    "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_a5454c95eede4c0eae399ec5a51a7069.zip?dn=Hourmark-0.2.66-app-update.zip",
-    "sha256": "e8d687e31a6fff284f54e368bc762cf8a951528fd33972409569caa52d5c586a",
-    "size": 673899,
-    "asarSha256": "fe230a78d27d1fce5c85efc2d3d65eefa088ccc7045940f05ff66d2e5653f117",
-    "asarSize": 1109746,
+    "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_17c7c87c46ec42178c6a3e95df58f2b8.zip?dn=Hourmark-0.2.67-app-update.zip",
+    "sha256": "475c7aa082001311df9103ec6da7ba48fd8ef997119bcfa9e63dd2a23d03b7b6",
+    "size": 678486,
+    "asarSha256": "ff47cc69555a77e33fd402991dde7775f1dc235dbc5197932819c05e63503dc5",
+    "asarSize": 1111329,
     "electron": "33.2.1"
   },
   "notes": [
-    "Pick your mouse cursor in Profile: Calm, Ink, Sky, Pixel, or your normal pointer. Rest on one to try it.",
+    "Lighter while you play: seasonal decorations pause when Hourmark isn't the window you're using, so it takes almost no processor time in the background.",
     "Your tracked time is kept."
   ],
   "page": "https://headless-vkzwccudvyd-wanling326002-140d.wix-site-host.com/download.html"
