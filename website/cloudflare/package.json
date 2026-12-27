@@ -1,0 +1,14 @@
+{
+  "name": "hourmark-cloudflare",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "astro build && node -e \"require('fs').rmSync('dist/server/.dev.vars',{force:true})\"",
+    "preview": "wrangler dev --config dist/server/wrangler.json"
+  },
+  "dependencies": {
+    "astro": "7.4.13",
+    "@astrojs/cloudflare": "14.4.11",
+    "wrangler": "4.176.1"
+  }
+}

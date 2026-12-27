@@ -3,7 +3,7 @@
 // Also supported, if set instead: the project's own OAuth client (WIX_CLIENT_ID in wrangler.jsonc + WIX_CLIENT_SECRET).
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
-import { makeHandler, keyedWixFetch, clientCredentialsWixFetch } from "../../../src/lib/api-route.js";
+import { makeHandler, keyedWixFetch, clientCredentialsWixFetch } from "../../../../src/lib/api-route.js";
 
 export const prerender = false;
 

@@ -2,7 +2,7 @@
 // Unknown addresses show Hourmark's own "Page not found" page (public/404.html) instead of the plain
 // built-in one. Rendered per request, so it doesn't clash with the 404.html file served as-is.
 // (The Cloudflare build of the site uses this same page.)
-import page from "../../public/404.html?raw";
+import page from "../../../public/404.html?raw";
 export const prerender = false;
 Astro.response.status = 404;
 Astro.response.headers.set("Content-Type", "text/html; charset=utf-8");

@@ -5,9 +5,8 @@
   "private": true,
   "scripts": {
     "build": "astro build",
-    "test": "node --test test/admin.test.mjs test/seasons.test.mjs test/api-route.test.mjs",
-    "build:cf": "astro build --config astro.config.cloudflare.mjs && node -e \"require('fs').rmSync('dist-cf/server/.dev.vars',{force:true})\"",
-    "preview:cf": "wrangler dev --config dist-cf/server/wrangler.json"
+    "postbuild": "node scripts/check-server.mjs",
+    "test": "node --test test/admin.test.mjs test/seasons.test.mjs test/api-route.test.mjs"
   },
   "dependencies": {
     "@wix/astro": "^3.0.0",
@@ -17,8 +16,9 @@
     "typescript": "^5.8.3"
   },
   "devDependencies": {
-    "@astrojs/cloudflare": "^14.4.11",
-    "@wix/astro-wix-hosting-adapter": "^3.0.0",
-    "wrangler": "^4.176.1"
+    "@wix/astro-wix-hosting-adapter": "^3.0.0"
+  },
+  "overrides": {
+    "@astrojs/cloudflare": "14.4.9"
   }
 }

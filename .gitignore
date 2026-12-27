@@ -12,3 +12,6 @@ dist-cf/
 *.zip
 *.AppImage
 *.deb
+website/cloudflare/node_modules/
+website/cloudflare/dist/
+website/cloudflare/.wrangler/
