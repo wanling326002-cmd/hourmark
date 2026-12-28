@@ -53,7 +53,7 @@ function api(tokens) {
     async insert(r) { await later(); const id = crypto.randomUUID(); remote.set(id, { ...r, id }); return id; },
     async patch(id, r) { await later(); remote.set(id, { ...r, id }); },
     async remove(id) { await later(); remote.delete(id); },
-    async profile() { await later(); return { id: "p", goal: profile.goal, goals: profile.goals || "", photo: "", theme: "" }; },
+    async profile() { await later(); return { id: "p", goal: profile.goal, goals: profile.goals || "", library: profile.library || JSON.stringify({ "elden ring": { s: "playing", h: 60 }, "hades ii": { s: "finished", h: 25 }, "counter-strike 2": { s: "dropped" } }), photo: "", theme: "" }; },
     // HOURMARK_DEMO_SAVEFAIL=1: the first save of weekly goals fails, as if offline (for checking they aren't lost).
     async saveProfile(f) { await later(); if (f.goals && process.env.HOURMARK_DEMO_SAVEFAIL && !failedOnce) { failedOnce = true; throw new Error("offline"); } Object.assign(profile, f); },
     // HOURMARK_DEMO_ROLE=owner|admin shows a verified badge in previews; the default is a plain member.
@@ -74,7 +74,7 @@ function api(tokens) {
 }
 
 function seed(data, playing) {
-  if (process.env.HOURMARK_DEMO === "playing") playing.set("Elden Ring", { name: "Elden Ring", source: "Steam", startedAt: Date.now() - 47 * MIN - 9000, lastSeen: Date.now() });
+  if (process.env.HOURMARK_DEMO === "playing") playing.set("Elden Ring", { name: "Elden Ring", source: "Steam", startedAt: Date.now() - (Number(process.env.HOURMARK_DEMO_PLAYED) || 47) * MIN - 9000, lastSeen: Date.now() });
   data.sessions = []; data.outbox = [];
 }
 

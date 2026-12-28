@@ -13,7 +13,7 @@
     view: "today",
     pick: TIMED.some((c) => c.id === safeGet("hm-pick")) ? safeGet("hm-pick") : "focus",
     len: Number(safeGet("hm-len")) || 0,
-    gamesTab: "played", game: null,
+    gamesTab: "played", game: null, gstatus: "",
     month: startOfDay(new Date(new Date().getFullYear(), new Date().getMonth(), 1)),
     day: startOfDay(Date.now()), filter: null, todayFilter: null, ifilter: null,
     addCat: "gaming"
@@ -711,6 +711,10 @@
     }
     return [...map.values()].sort((a, b) => (b.live - a.live) || b.last - a.last);
   }
+  // Your game library: a status per game and your own estimate of how long it takes to finish (hours).
+  const GSTATUS = [["playing", "Playing"], ["finished", "Finished"], ["hold", "On hold"], ["dropped", "Dropped"]];
+  const gstatusName = (k) => (GSTATUS.find(([id]) => id === k) || [, ""])[1];
+  const libOf = (key) => (S.library || {})[key] || {};
   function renderGames() {
     const v = $("#v-games"), now = Date.now();
     const tabs = `<div class="tabs" role="tablist"><button role="tab" type="button" data-gtab="played" aria-selected="${ui.gamesTab === "played"}">Played</button><button role="tab" type="button" data-gtab="pc" aria-selected="${ui.gamesTab === "pc"}">On this PC</button></div>`;
@@ -730,16 +734,20 @@
       put(v, html); return;
     }
     if (ui.game && !lib.some((g) => g.key === ui.game)) ui.game = null;
-    const rows = lib.map((g) => {
+    const counts = Object.fromEntries(GSTATUS.map(([id]) => [id, lib.filter((g) => libOf(g.key).s === id).length]));
+    if (ui.gstatus && !counts[ui.gstatus]) ui.gstatus = "";
+    const shown = ui.gstatus ? lib.filter((g) => libOf(g.key).s === ui.gstatus) : lib;
+    const filters = `<div class="history-filters gfilters" role="group" aria-label="Show"><button type="button" data-gstatusf="" aria-pressed="${!ui.gstatus}">All games</button>${GSTATUS.filter(([id]) => counts[id]).map(([id, n]) => `<button type="button" data-gstatusf="${id}" aria-pressed="${ui.gstatus === id}">${n}<small>${counts[id]}</small></button>`).join("")}</div>`;
+    const rows = shown.map((g) => {
       const spark = Array.from({ length: 14 }, (_, i) => { const d = addDays(day, i - 13); return sumIn(g.list, d, d + DAY, now); });
       const sm = Math.max(30, ...spark);
       return `<li><button type="button" data-game="${esc(g.key)}" aria-pressed="${ui.game === g.key}">${cover(g.name)}
-        <span style="min-width:0"><b>${esc(g.name)}${g.live ? '<span class="live-pill"><span class="dot-live" style="width:6px;height:6px"><i></i></span>playing</span>' : ""}</b><small>${g.live ? "Right now" : "Last played " + relDay(g.last).replace(/^(Today|Yesterday)$/, (m) => m.toLowerCase())} · ${g.list.length} session${g.list.length === 1 ? "" : "s"}</small></span>
+        <span style="min-width:0"><b>${esc(g.name)}${g.live ? '<span class="live-pill"><span class="dot-live" style="width:6px;height:6px"><i></i></span>playing</span>' : ""}</b><small>${libOf(g.key).s ? `<span class="gst gst-${libOf(g.key).s}">${gstatusName(libOf(g.key).s)}</span> · ` : ""}${g.live ? "Right now" : "Last played " + relDay(g.last).replace(/^(Today|Yesterday)$/, (m) => m.toLowerCase())} · ${g.list.length} session${g.list.length === 1 ? "" : "s"}</small></span>
         <span class="spark" aria-hidden="true" title="Last 14 days">${spark.map((m) => `<i class="${m < 1 ? "z" : ""}" style="height:${m < 1 ? 2 : Math.max(12, (m / sm) * 100).toFixed(0)}%"></i>`).join("")}</span>
         <span class="tot">${fmtShort(g.total)}</span></button></li>`;
     }).join("");
     const g = lib.find((x) => x.key === ui.game);
-    html += `<div class="games-split${g ? " open" : ""}"><ul class="glist" aria-label="Games you've played">${rows}</ul>${g ? gameDetail(g, now) : ""}</div>`;
+    html += filters + `<div class="games-split${g ? " open" : ""}"><ul class="glist" aria-label="Games you've played">${rows}</ul>${g ? gameDetail(g, now) : ""}</div>`;
     put(v, html);
   }
   function gameDetail(g, now) {
@@ -750,12 +758,23 @@
     const recent = g.list.slice().sort((a, b) => b.s - a.s).slice(0, 12);
     return `<aside class="card gdetail" aria-label="${esc(g.name)}"><div class="card-head" style="margin:0"><span class="eyebrow">${g.live ? "Playing now" : "Game"}</span><button type="button" class="icon-btn" data-game="" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
       <div class="gtitle">${cover(g.name, "cover lg")}<h2>${esc(g.name)}</h2></div>
+      ${gameLibHTML(g)}
       <div class="facts"><div><small>Total</small><strong>${fmtHM(g.total)}</strong></div><div><small>Sessions</small><strong>${g.list.length}</strong></div>
       <div><small>Average session</small><strong>${done.length ? fmtHM(done.reduce((a, r) => a + r.m, 0) / done.length) : "–"}</strong></div><div><small>Longest</small><strong>${longest ? fmtHM(longest) : "–"}</strong></div>
       <div><small>First played</small><strong>${new Date(first).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" })}</strong></div><div><small>Last played</small><strong>${g.live ? "Now" : relDay(g.last)}</strong></div></div>
       <p class="eyebrow" style="margin-bottom:10px">Last 8 weeks</p>
       <div class="weeks">${weeks.map((w, i) => `<div title="Week of ${new Date(w.s).toLocaleDateString([], { month: "short", day: "numeric" })}: ${fmtHM(w.m)}"><i class="${w.m < 1 ? "z" : ""}" style="height:${w.m < 1 ? 3 : Math.max(6, (w.m / wm) * 100).toFixed(0)}%;animation-delay:${i * 40}ms"></i><span>${i === 7 ? "This wk" : new Date(w.s).toLocaleDateString([], { month: "numeric", day: "numeric" })}</span></div>`).join("")}</div>
       <p class="eyebrow" style="margin:22px 0 4px">Recent sessions</p><ul class="list">${recent.map(gameRow).join("")}</ul></aside>`;
+  }
+  function gameLibHTML(g) {
+    const e = libOf(g.key), h = e.h || 0, pct = h ? Math.min(1, g.total / (h * 60)) : 0;
+    const editing = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.ghours === g.key;
+    const note = !h ? "Add how long it takes to finish, and see how far along you are."
+      : e.s === "finished" ? `Finished in ${fmtShort(g.total)}${g.total > h * 60 ? `, ${fmtShort(g.total - h * 60)} more than you expected` : ""}.`
+      : g.total >= h * 60 ? `${fmtShort(g.total)} played, past your ${h}h estimate.` : `${fmtShort(g.total)} of about ${h}h · ${Math.round(pct * 100)}%`;
+    return `<div class="glib"><div class="seg gstatus" role="radiogroup" aria-label="Status of ${esc(g.name)}">${GSTATUS.map(([id, n]) => `<button type="button" role="radio" aria-checked="${e.s === id}" data-gstatus="${esc(g.key)}" data-gs="${id}">${n}</button>`).join("")}</div>
+      <div class="glen"><label for="gh-${esc(g.key)}">Time to finish</label><span class="glen-in"><input class="input" id="gh-${esc(g.key)}" type="number" min="1" max="5000" step="1" inputmode="numeric" placeholder="–" value="${editing ? esc(document.activeElement.value) : h || ""}" data-ghours="${esc(g.key)}" aria-label="Hours to finish ${esc(g.name)}"><span>hours</span></span></div>
+      ${h ? `<div class="gprog" role="img" aria-label="${esc(note)}"><i style="width:${(pct * 100).toFixed(1)}%"></i></div>` : ""}<p class="gnote">${esc(note)}</p></div>`;
   }
   function gameRow(r) {
     const tag = r.live ? '<span class="tag">playing</span>' : r.source === "desktop" ? '<span class="tag">detected</span>' : r.source === "manual" ? '<span class="tag">added</span>' : "";
@@ -1055,12 +1074,15 @@
         <div class="setrow"><div><strong>Track games automatically</strong><small>Notices when a game is open and saves the session when you close it.</small></div><input type="checkbox" class="switch" role="switch" data-toggle="setPaused" aria-label="Track games automatically"${S.detect.paused ? "" : " checked"}${S.detect.supported ? "" : " disabled"}></div>
         <div class="setrow"><div><strong>Don't count time away</strong><small>A game stops counting when you haven't touched the keyboard${isLinux() ? " or mouse" : ", mouse or an Xbox-style controller"} for a while, or when the screen locks, and picks up again when you're back.</small></div><div style="display:flex;gap:12px;align-items:center"><select class="input" data-pref="awayMinutes" aria-label="Away after"${p.away && p.away.on ? "" : " disabled"}>${[5, 10, 15, 30].map((m) => `<option value="${m}"${p.away && p.away.minutes === m ? " selected" : ""}>after ${m}m</option>`).join("")}</select><input type="checkbox" class="switch" role="switch" data-toggle="awayOn" aria-label="Don't count time away from a game"${p.away && p.away.on ? " checked" : ""}></div></div>
         <div class="setrow"><div><strong>${isLinux() ? "Start when I sign in" : "Start with Windows"}</strong><small>${isLinux() ? "Opens quietly in the background, so no game goes untracked." : "Opens quietly next to the clock, so no game goes untracked."}</small></div><input type="checkbox" class="switch" role="switch" data-toggle="setLogin" aria-label="${isLinux() ? "Start when I sign in" : "Start with Windows"}"${p.openAtLogin ? " checked" : ""}></div>
+        <div class="setrow"><div><strong>Keyboard shortcuts</strong><small>${S.shortcuts ? `${esc(S.shortcuts.show.replace(/\+/g, " + "))} shows or hides Hourmark. ${esc(S.shortcuts.timer.replace(/\+/g, " + "))} starts your last timer, or stops the one running. They work from any app, even in a game.${p.keys && S.shortcuts.taken && S.shortcuts.taken.length ? ` <b class="warn">${esc(S.shortcuts.taken.join(" and ").replace(/\+/g, " + "))} ${S.shortcuts.taken.length > 1 ? "are" : "is"} already used by another app here.</b>` : ""}` : ""}</small></div><input type="checkbox" class="switch" role="switch" data-toggle="keys" aria-label="Keyboard shortcuts"${p.keys ? " checked" : ""}></div>
         <div class="setrow"><div><strong>Which games</strong><small>Turn off games you don't want tracked, or add one Hourmark doesn't find.</small></div><button type="button" class="btn ghost" data-goto="games:pc">Manage games</button></div></article>
       ${autoCardHTML()}
       <article class="card"><h3>Goals and reminders</h3>
         <div class="setrow"><div><strong>Daily goal</strong><small>Studies and focus together. Shown on Today.</small></div><select class="input" data-pref="goal" aria-label="Daily goal">${opts([30, 60, 90, 120, 180, 240, 300, 360], p.goal)}</select></div>
         <div class="setrow setrow-stack" id="set-goals"><div><strong>Weekly goals</strong><small>Hours a week for each kind of time. Leave one empty for no goal. Saved to your account, so the website shows them too.</small></div><div class="wg-edit">${goalRowsHTML(p.goals || {})}</div></div>
         <div class="setrow"><div><strong>Gaming reminder</strong><small>A gentle notification once you've played this long in a day.</small></div><div style="display:flex;gap:12px;align-items:center"><select class="input" data-pref="reminderMinutes" aria-label="Remind after"${p.reminder.on ? "" : " disabled"}>${opts([60, 90, 120, 180, 240, 300, 360], p.reminder.minutes)}</select><input type="checkbox" class="switch" role="switch" data-toggle="reminderOn" aria-label="Gaming reminder"${p.reminder.on ? " checked" : ""}></div></div>
+        <div class="setrow"><div><strong>Break reminder</strong><small>A gentle nudge after a long stretch of one game. Time away from the game starts a fresh stretch.</small></div><div style="display:flex;gap:12px;align-items:center"><select class="input" data-pref="breaksMinutes" aria-label="Remind after"${p.breaks && p.breaks.on ? "" : " disabled"}>${[60, 90, 120, 180].map((m) => `<option value="${m}"${p.breaks && p.breaks.minutes === m ? " selected" : ""}>every ${fmtShort(m)}</option>`).join("")}</select><input type="checkbox" class="switch" role="switch" data-toggle="breaksOn" aria-label="Break reminder"${p.breaks && p.breaks.on ? " checked" : ""}></div></div>
+        <div class="setrow"><div><strong>Late-night note</strong><small>One quiet note a night if you're still playing late. Nothing is stopped.</small></div><div style="display:flex;gap:12px;align-items:center"><select class="input" data-pref="nightHour" aria-label="Late after"${p.night && p.night.on ? "" : " disabled"}>${[22, 23, 0, 1].map((h) => `<option value="${h}"${p.night && p.night.hour === h ? " selected" : ""}>after ${String(h).padStart(2, "0")}:00</option>`).join("")}</select><input type="checkbox" class="switch" role="switch" data-toggle="nightOn" aria-label="Late-night note"${p.night && p.night.on ? " checked" : ""}></div></div>
         <div class="setrow"><div><strong>Weekly summary</strong><small>One quiet notification on Monday morning with last week's time. More in Insights.</small></div><input type="checkbox" class="switch" role="switch" data-toggle="weekly" aria-label="Weekly summary"${p.weekly !== false ? " checked" : ""}></div></article>
       <article class="card"><h3>Appearance</h3>
         <div class="setrow"><div><strong>Theme</strong><small>System follows your ${isLinux() ? "desktop's" : "Windows"} setting.</small></div><div class="seg" role="radiogroup" aria-label="Theme">${[["system", "System"], ["light", "Light"], ["dark", "Dark"]].map(([k, l]) => `<button type="button" role="radio" aria-checked="${p.theme === k}" data-theme="${k}">${l}</button>`).join("")}</div></div>
@@ -1171,6 +1193,8 @@
       return;
     }
     const ad = t.closest("[data-add]"); if (ad) { openAdd(ad.dataset.add); return; }
+    const gsf = t.closest("[data-gstatusf]"); if (gsf) { ui.gstatus = gsf.dataset.gstatusf; render(true); return; }
+    const gst = t.closest("[data-gstatus]"); if (gst) { const cur = libOf(gst.dataset.gstatus).s, next = cur === gst.dataset.gs ? "" : gst.dataset.gs; await act("setGame", gst.dataset.gstatus, { s: next }); if (next) say(`Marked as ${gstatusName(next).toLowerCase()}.`); return; }
     const gtab = t.closest("[data-gtab]"); if (gtab) { ui.gamesTab = gtab.dataset.gtab; render(true); return; }
     const gm = t.closest("[data-game]"); if (gm) { ui.game = gm.dataset.game && ui.game !== gm.dataset.game ? gm.dataset.game : null; render(true); return; }
     const rp = t.closest("[data-rmprog]"); if (rp) { await act("removeProgram", rp.dataset.rmprog); return; }
@@ -1218,8 +1242,12 @@
       await act("setPref", "goals", readGoals()); toast("Weekly goals saved.");
     }
     else if (t.dataset.toggle === "reminderOn") await act("setPref", "reminderOn", t.checked);
+    else if (t.dataset.ghours !== undefined) { const v = t.value.trim(), h = Math.round(Number(v)); if (v && !(h >= 1 && h <= 5000)) { t.value = libOf(t.dataset.ghours).h || ""; return; } await act("setGame", t.dataset.ghours, { h: v ? h : 0 }); }
     else if (t.dataset.toggle === "awayOn") await act("setPref", "awayOn", t.checked);
     else if (t.dataset.toggle === "weekly") await act("setPref", "weekly", t.checked);
+    else if (t.dataset.toggle === "keys") { const r = await act("setPref", "keys", t.checked); if (t.checked && r.taken && r.taken.length) toast(`${r.taken.join(" and ").replace(/\+/g, " + ")} ${r.taken.length > 1 ? "are" : "is"} already used by another app.`); }
+    else if (t.dataset.toggle === "breaksOn") await act("setPref", "breaksOn", t.checked);
+    else if (t.dataset.toggle === "nightOn") await act("setPref", "nightOn", t.checked);
     else if (t.dataset.pref) await act("setPref", t.dataset.pref, Number(t.value));
     else if (t.dataset.track) await act("setIgnored", t.dataset.track, !t.checked);
     else if (t.dataset.auto) { if (t.checked) ui.autoOpen = t.dataset.auto; await act("setAuto", t.dataset.auto, t.checked); if (t.checked) toast(`${AUTO_TEXT[t.dataset.auto][0]} is now noticed automatically.`); }

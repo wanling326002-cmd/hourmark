@@ -120,7 +120,7 @@ class Wix {
   async profile() {
     const r = await this.request("/wix-data/v2/items/query", { body: { dataCollectionId: PROFILES, query: { filter: {}, paging: { limit: 1, offset: 0 } } } });
     const d = (r && r.dataItems && r.dataItems[0] && r.dataItems[0].data) || null;
-    return d ? { id: d._id, goal: Number(d.goal) || 0, goals: d.goals || "", photo: d.photo || "", theme: d.theme || "" } : { id: null, goal: 0, goals: "", photo: "", theme: "" };
+    return d ? { id: d._id, goal: Number(d.goal) || 0, goals: d.goals || "", library: d.library || "", photo: d.photo || "", theme: d.theme || "" } : { id: null, goal: 0, goals: "", library: "", photo: "", theme: "" };
   }
   async saveProfile(fields) {
     const cur = await this.profile();

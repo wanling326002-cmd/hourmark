@@ -1,6 +1,6 @@
 // Hourmark for Windows: its own tracker screens, automatic game tracking, and a tray pop-up.
 // Uses the same Hourmark account as the website; sessions are saved locally first and synced.
-const { app, BrowserWindow, Tray, Menu, ipcMain, shell, dialog, nativeImage, nativeTheme, Notification, screen, safeStorage, session, powerMonitor } = require("electron");
+const { app, BrowserWindow, Tray, Menu, ipcMain, shell, dialog, nativeImage, nativeTheme, Notification, screen, safeStorage, session, powerMonitor, globalShortcut } = require("electron");
 // Render crisply at fractional display scales (e.g. 125%). With GPU acceleration on, Chromium
 // composites the window to a texture and scales it with filtering, which makes the whole app look
 // soft/blurry at non-100% scales even though it is per-monitor DPI-aware. Rasterizing on the CPU
@@ -18,6 +18,7 @@ const http = require("http");
 const { Foreground, support: frontSupport } = require("./foreground");
 const { ProcessWatch } = require("./procwatch");
 const { PadWatch } = require("./padwatch");
+const wellbeing = require("./wellbeing");
 const { createStartup } = require("./startup");
 const { Wix, CLIENT_ID, ApiError } = require("./wix");
 const { Data, startOfDay, lastWeekSummary, weeklyDue, MIN, DAY } = require("./data");
@@ -35,7 +36,7 @@ const DEMO = !!process.env.HOURMARK_DEMO;
 // In the installed app there's no built-in inspector, and the renderer can't be opened for poking at.
 const DEVTOOLS = !app.isPackaged;
 const CATS = { gaming: "Gaming", study: "Studies", focus: "Focus", series: "Series", youtube: "YouTube" };
-const PREFS = { goal: 120, goals: {}, reminder: { on: false, minutes: 180 }, theme: "system", seasonal: true, cursor: true, fpsAuto: true, fpsLimit: 60, away: { on: true, minutes: 10 }, weekly: true };
+const PREFS = { goal: 120, goals: {}, reminder: { on: false, minutes: 180 }, theme: "system", seasonal: true, cursor: true, fpsAuto: true, fpsLimit: 60, away: { on: true, minutes: 10 }, weekly: true, breaks: { on: true, minutes: 120 }, night: { on: false, hour: 23 }, keys: false };
 const AWAY_CHOICES = [5, 10, 15, 30];
 // Frame rate: by default the screens animate at the refresh rate of the screen the window is on (detected, and
 // followed when the window moves to another screen). With "automatic" off, a limit from 15 to 720 frames a second.
@@ -61,6 +62,24 @@ function cleanGoals(raw) {
   return out;
 }
 
+// Your game library: a status for each game (playing, finished, on hold, dropped) and how long you think it
+// takes to finish, in hours. Kept with the account like weekly goals, so it follows you to another computer.
+const GAME_STATUS = ["playing", "finished", "hold", "dropped"];
+function cleanLibrary(raw) {
+  let g = raw;
+  if (typeof g === "string") { try { g = JSON.parse(g || "{}"); } catch (e) { g = null; } }
+  const out = {};
+  if (g && typeof g === "object") for (const [k, v] of Object.entries(g).slice(0, 1000)) {
+    const key = String(k).trim().toLowerCase().slice(0, 80);
+    if (!key || !v || typeof v !== "object") continue;
+    const e = {};
+    if (GAME_STATUS.includes(v.s)) e.s = v.s;
+    const h = Number(v.h); if (h >= 1 && h <= 5000) e.h = Math.round(h);
+    if (e.s || e.h) out[key] = e;
+  }
+  return out;
+}
+
 if (DEMO) app.setPath("userData", path.join(require("os").tmpdir(), "hourmark-demo-" + process.env.HOURMARK_DEMO));
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 
@@ -75,8 +94,8 @@ let library = [], playing = new Map(), quitting = false, trayHintShown = false, 
 const asset = (f) => path.join(__dirname, "assets", f);
 const ui = (f) => path.join(__dirname, "ui", f);
 const bg = () => (nativeTheme.shouldUseDarkColors ? "#121110" : "#F7F5F0");
-const prefs = () => ({ ...PREFS, ...(store.get("prefs") || {}), reminder: { ...PREFS.reminder, ...((store.get("prefs") || {}).reminder || {}) }, away: { ...PREFS.away, ...((store.get("prefs") || {}).away || {}) } });
-const notify = (title, body) => { if (Notification.isSupported()) new Notification({ title, body, icon: asset("icon.png") }).show(); };
+const prefs = () => ({ ...PREFS, ...(store.get("prefs") || {}), reminder: { ...PREFS.reminder, ...((store.get("prefs") || {}).reminder || {}) }, away: { ...PREFS.away, ...((store.get("prefs") || {}).away || {}) }, breaks: { ...PREFS.breaks, ...((store.get("prefs") || {}).breaks || {}) }, night: { ...PREFS.night, ...((store.get("prefs") || {}).night || {}) } });
+const notify = (title, body) => { if (process.env.HOURMARK_TEST_NOTIFY) try { require("fs").appendFileSync(process.env.HOURMARK_TEST_NOTIFY, JSON.stringify({ title, body }) + "\n"); } catch (e) {} if (Notification.isSupported()) new Notification({ title, body, icon: asset("icon.png") }).show(); };
 const fmtHM = (m) => { m = Math.round(m); const h = Math.floor(m / 60), mm = m % 60; return h ? (mm ? `${h}h ${mm}m` : `${h}h`) : `${mm}m`; };
 
 // ---------- Account tokens (encrypted with Windows' own protection) ----------
@@ -171,10 +190,12 @@ function state() {
     sync: { online: data.online, syncing: !!data.syncing, lastSync: data.lastSync, waiting: data.outbox.length, error: data.lastError },
     sessions: data.view(),
     older: data.olderDays(),
+    library: store.get("library") || {},
     detect: detectState(),
     iconsV: icons ? icons.version : 0,
     update: DEMO && process.env.HOURMARK_DEMO_UPDATE ? demoUpdate() : updater ? { ...updater.state } : null,
     prefs: { ...prefs(), openAtLogin: loginOn() },
+    shortcuts: { ...SHORTCUTS, taken: keysTaken },
     display: { hz: screenHz },
     season: seasonLook()
   };
@@ -432,16 +453,28 @@ function saveGoals(goals) {
   goalsSave = run;
   return run;
 }
+let librarySave = null;
+function saveLibrary(lib) {
+  if (!api.signedIn()) return Promise.resolve(false);
+  const json = JSON.stringify(lib);
+  const run = (librarySave || Promise.resolve()).catch(() => {}).then(() => api.saveProfile({ library: json }))
+    .then(() => { if (JSON.stringify(store.get("library") || {}) === json) store.set("libraryUnsaved", false); return true; }, () => false);
+  librarySave = run;
+  return run;
+}
 let profileAt = 0;
 async function refreshProfile() {
   profileAt = Date.now();
   try {
     if (store.get("goalsUnsaved")) await saveGoals(prefs().goals || {});
+    if (store.get("libraryUnsaved")) await saveLibrary(store.get("library") || {});
     const p = await api.profile();
     store.set("photo", p.photo || "");
     if (p.goal >= 15 && p.goal <= 720 && p.goal !== prefs().goal) store.set("prefs", { ...(store.get("prefs") || {}), goal: p.goal });
     const goals = cleanGoals(p.goals);
     if (!store.get("goalsUnsaved") && JSON.stringify(goals) !== JSON.stringify(prefs().goals || {})) store.set("prefs", { ...(store.get("prefs") || {}), goals });
+    const lib = cleanLibrary(p.library);
+    if (!store.get("libraryUnsaved") && JSON.stringify(lib) !== JSON.stringify(store.get("library") || {})) store.set("library", lib);
   } catch (e) {}
   scheduleSend();
 }
@@ -452,6 +485,7 @@ function signOut() {
   store.set("goalsUnsaved", false);
   if (Object.keys(prefs().goals || {}).length) store.set("prefs", { ...(store.get("prefs") || {}), goals: {} });
   store.set("badge", null); store.set("plate", null); store.set("premium", null);
+  store.set("library", {}); store.set("libraryUnsaved", false);
   data.signOut();
   store.set("member", null);
   scheduleSend();
@@ -524,6 +558,7 @@ async function tick() {
     awayTick(Date.now());
     autoTick(Date.now());
     checkReminder();
+    checkWellbeing();
     checkWeekly();
     scheduleSend();
   } finally { ticking = false; }
@@ -588,7 +623,7 @@ function awayTick(now) {
       changed = true;
     } else if (g.away && idle < 30) {
       g.startedAt = Math.min(now, Math.max(g.away, now - idle * 1000));
-      delete g.away;
+      delete g.away; delete g.breaksShown; // a break: the next stretch starts from here
       changed = true;
     }
   }
@@ -675,6 +710,52 @@ function checkReminder() {
     store.set("remindedDay", key);
     notify(`You've played ${fmtHM(min)} today`, "Maybe time for a break? Hourmark keeps tracking either way.");
   }
+}
+
+// ---------- Break reminders and the late-night note (see wellbeing.js) ----------
+function checkWellbeing(now = Date.now()) {
+  if (DEMO && !process.env.HOURMARK_DEMO_WELLBEING) return;
+  const p = prefs(), games = [...playing.values()].filter((g) => !g.away);
+  if (!games.length) return;
+  if (p.breaks.on) {
+    const due = wellbeing.breakDue(games, now, p.breaks.minutes);
+    if (due) {
+      due.game.breaksShown = due.count;
+      persistPlaying();
+      notify(`${fmtHM((now - due.game.startedAt) / MIN)} of ${due.game.name}`, "Maybe a short break? Stand up, have some water, rest your eyes. Hourmark keeps tracking either way.");
+    }
+  }
+  if (p.night.on) {
+    const key = wellbeing.nightDue(now, p.night.hour, store.get("nightFor"));
+    if (key) {
+      store.set("nightFor", key);
+      notify(`It's past ${wellbeing.hourText(p.night.hour)}`, `Still playing ${games[0].name}. Just letting you know, in case you'd like to wind down soon.`);
+    }
+  }
+}
+
+// ---------- Keyboard shortcuts (off until turned on in Settings) ----------
+// They work from anywhere, even in a game, so they use three keys that games and other apps rarely take.
+const SHORTCUTS = { show: "Ctrl+Alt+Shift+H", timer: "Ctrl+Alt+Shift+T" };
+let keysTaken = [];
+function lastTimerCat() {
+  const r = data.sessions.filter((x) => x.source === "timer" && x.c !== "gaming").sort((a, b) => b.s - a.s)[0];
+  return r ? r.c : "focus";
+}
+function toggleTimerByKey() {
+  if (!api || !api.signedIn()) return;
+  const r = data.running();
+  if (r) { data.stop(r.lid); notify(`${CATS[r.c]} stopped`, `${fmtHM((Date.now() - r.s) / MIN)} saved.`); }
+  else { const c = lastTimerCat(); data.start(c, "", 0); notify(`${CATS[c]} started`, `Press ${SHORTCUTS.timer.replace(/\+/g, " + ")} again to stop it.`); }
+  scheduleSend();
+}
+function applyShortcuts() {
+  try { globalShortcut.unregisterAll(); } catch (e) {}
+  keysTaken = [];
+  if (!prefs().keys) return;
+  const add = (acc, fn) => { let ok = false; try { ok = globalShortcut.register(acc, fn); } catch (e) {} if (!ok) keysTaken.push(acc); };
+  add(SHORTCUTS.show, () => { if (win && win.isVisible() && win.isFocused()) win.hide(); else showWindow(); });
+  add(SHORTCUTS.timer, toggleTimerByKey);
 }
 
 // ---------- Weekly summary ----------
@@ -839,6 +920,19 @@ const actions = {
   },
   setPaused(p) { setPaused(!!p); return { ok: true }; },
   setLogin(on) { const now = setOpenAtLogin(!!on); return { ok: now === !!on, on: now }; },
+  setGame(key, fields) {
+    const k = String(key || "").trim().toLowerCase().slice(0, 80);
+    if (!k || !fields || typeof fields !== "object") return { ok: false };
+    const lib = { ...(store.get("library") || {}) }, cur = { ...(lib[k] || {}) };
+    if ("s" in fields) { if (GAME_STATUS.includes(fields.s)) cur.s = fields.s; else delete cur.s; }
+    if ("h" in fields) { const h = Number(fields.h); if (h >= 1 && h <= 5000) cur.h = Math.round(h); else delete cur.h; }
+    if (cur.s || cur.h) lib[k] = cur; else delete lib[k];
+    const clean = cleanLibrary(lib);
+    store.set("library", clean); store.set("libraryUnsaved", true);
+    saveLibrary(clean);
+    scheduleSend();
+    return { ok: true };
+  },
   setPref(key, value) {
     const p = { ...(store.get("prefs") || {}) };
     if (key === "goal" && Number(value) >= 15 && Number(value) <= 720) { p.goal = Math.round(Number(value)); if (api.signedIn()) api.saveProfile({ goal: p.goal }).catch(() => {}); }
@@ -853,6 +947,11 @@ const actions = {
     else if (key === "awayOn") p.away = { ...prefs().away, on: !!value };
     else if (key === "awayMinutes" && AWAY_CHOICES.includes(Number(value))) p.away = { ...prefs().away, minutes: Number(value) };
     else if (key === "weekly") p.weekly = !!value;
+    else if (key === "keys") { p.keys = !!value; store.set("prefs", p); applyShortcuts(); return { ok: true, taken: keysTaken }; }
+    else if (key === "breaksOn") p.breaks = { ...prefs().breaks, on: !!value };
+    else if (key === "breaksMinutes" && wellbeing.BREAK_CHOICES.includes(Number(value))) p.breaks = { ...prefs().breaks, minutes: Number(value) };
+    else if (key === "nightOn") { p.night = { ...prefs().night, on: !!value }; store.set("nightFor", null); }
+    else if (key === "nightHour" && wellbeing.NIGHT_CHOICES.includes(Number(value))) { p.night = { ...prefs().night, hour: Number(value) }; store.set("nightFor", null); }
     else if (key === "goals") { p.goals = cleanGoals(value); store.set("goalsUnsaved", true); saveGoals(p.goals); }
     else return { ok: false };
     store.set("prefs", p);
@@ -989,6 +1088,7 @@ app.whenReady().then(async () => {
   // Games that were running when the app last stopped: keep them if still running, else close them at the last time seen.
   for (const g of store.get("open") || []) playing.set(g.name, g);
   createWindow(!process.argv.includes("--hidden"));
+  applyShortcuts();
   createPopup();
   for (const ev of ["display-metrics-changed", "display-added", "display-removed"]) screen.on(ev, crispAll);
   for (const ev of ["display-metrics-changed", "display-added", "display-removed"]) screen.on(ev, () => detectHz());
@@ -1026,4 +1126,4 @@ app.whenReady().then(async () => {
 });
 app.on("window-all-closed", () => { /* stay in the tray */ });
 app.on("before-quit", () => { quitting = true; });
-app.on("will-quit", () => { procWatch.stop(); pads.stop(); if (front) front.stop(); });
+app.on("will-quit", () => { procWatch.stop(); pads.stop(); try { globalShortcut.unregisterAll(); } catch (e) {} if (front) front.stop(); });
