@@ -1070,8 +1070,11 @@ app.whenReady().then(async () => {
     current: app.getVersion(),
     manifestUrl: process.env.HOURMARK_UPDATE_URL || SITE + "/app-version.json",
     isWin: detector.IS_WIN || SMALL_TEST,
-    small: { electron: process.versions.electron, resources: process.resourcesPath, exe: SMALL_TEST && process.env.HOURMARK_TEST_EXE || process.execPath, pid: process.pid,
-      userData: app.getPath("userData"), packaged: app.isPackaged, powershell: SMALL_TEST ? "pwsh" : "powershell.exe" },
+    // The small installer writes to the folder the full installer uses (build/installer.nsi, InstallDir).
+    small: { electron: process.versions.electron, resources: process.resourcesPath, userData: app.getPath("userData"), packaged: app.isPackaged,
+      expectRes: SMALL_TEST ? process.env.HOURMARK_TEST_EXPECT_RES || process.resourcesPath : path.join(process.env.LOCALAPPDATA || "", "Programs", "Hourmark", "resources"),
+      ...(SMALL_TEST && process.env.HOURMARK_TEST_SPAWNLOG ? { spawn: (cmd, args) => { require("fs").writeFileSync(process.env.HOURMARK_TEST_SPAWNLOG, JSON.stringify({ cmd, args })); const { EventEmitter } = require("events"); const c = new EventEmitter(); c.unref = () => {}; setTimeout(() => c.emit("spawn"), 50); return c; } } : {}) },
+    onFail: (msg) => reportError(msg, "updater", "background"),
     ...(SMALL_TEST && process.env.HOURMARK_TEST_FILES ? { fetch: (url, o) => globalThis.fetch(String(url).replace(/^https:\/\/[^/]*usrfiles\.com\//, "http://127.0.0.1:" + process.env.HOURMARK_TEST_FILES + "/"), o) } : {}),
     onChange: scheduleSend,
     quit: () => { quitting = true; app.quit(); },

@@ -3,10 +3,12 @@
 // checks its fingerprint (SHA-256) so a damaged or swapped file is never used, installs it and opens Hourmark again.
 //
 // Two kinds of update, and the app always says which one and its exact size before anything downloads:
-//  - Small: only Hourmark's own code (resources/app.asar, well under 1 MB). Used when the update keeps the same
-//    app engine (Electron) as the installed app. The new file is checked twice (the download, then the file inside),
-//    put next to the old one, and a little helper swaps them once Hourmark has closed and opens it again. If the
-//    new version doesn't start properly, the helper puts the old file back and the app offers the full update.
+//  - Small: only Hourmark's own code (resources/app.asar, under 1 MB), packed in a tiny installer
+//    (build/patch.nsi). Used when the update keeps the same app engine (Electron) as the installed app. It runs
+//    the same way as the full installer: downloaded, its fingerprint checked, started with /S, and Hourmark closes.
+//    It keeps the old file until the new version has started; if that doesn't happen, it puts the old one back
+//    and the app offers the full update. (Until 0.2.69 a PowerShell script did the swap; on some PCs Windows
+//    stopped it from running, so the small update never finished there.)
 //  - Full: the whole installer (the engine plus Hourmark), as before. Used when the engine changes, when the small
 //    update isn't possible on this PC, or when a small update didn't work.
 const fs = require("fs");
@@ -43,12 +45,14 @@ const isSha = (s) => /^[0-9a-f]{64}$/.test(s);
 const isSize = (n) => Number.isSafeInteger(n) && n > 0;
 
 /** The small update, if the website offers one and it's complete; otherwise null (the full update is used). */
-function readPatch(p) {
+function readSmall(p) {
   if (!p || typeof p !== "object") return null;
-  const url = trustedUrl(p.url), sha256 = String(p.sha256 || "").toLowerCase(), asarSha256 = String(p.asarSha256 || "").toLowerCase();
-  const size = Number(p.size), asarSize = Number(p.asarSize), electron = String(p.electron || "");
-  if (!url || !isSha(sha256) || !isSha(asarSha256) || !isSize(size) || !isSize(asarSize) || !/^\d+\.\d+\.\d+$/.test(electron)) return null;
-  return { url, sha256, size, asarSha256, asarSize, electron };
+  // a zip (Wix's file storage takes no .exe) holding the little installer, with fingerprints for both
+  const url = trustedUrl(p.url), sha256 = String(p.sha256 || "").toLowerCase(), exeSha256 = String(p.exeSha256 || "").toLowerCase();
+  const size = Number(p.size), exeSize = Number(p.exeSize), electron = String(p.electron || "");
+  if (!url || !isSha(sha256) || !isSha(exeSha256) || !isSize(size) || !isSize(exeSize) || !/^\d+\.\d+\.\d+$/.test(electron)) return null;
+  if (!new URL(url).pathname.toLowerCase().endsWith(".zip")) return null;
+  return { url, sha256, size, exeSha256, exeSize, electron };
 }
 
 /** Checks the website's answer and keeps only what the app needs. Returns null if anything looks wrong. */
@@ -62,7 +66,7 @@ function readManifest(j) {
   if (!isSha(sha256)) return null;
   const notes = (Array.isArray(j.notes) ? j.notes : []).map((n) => String(n).slice(0, 200)).slice(0, 6);
   const page = typeof j.page === "string" && /^https:\/\//.test(j.page) ? j.page : null;
-  return { version, url, sha256, notes, page, size: Number(j.size) || 0, patch: readPatch(j.patch) };
+  return { version, url, sha256, notes, page, size: Number(j.size) || 0, patch: readSmall(j.small) };
 }
 
 /** Takes one file out of a zip held in memory. Returns null when it isn't there or the zip is damaged. */
@@ -102,56 +106,12 @@ function asarPackage(buf) {
   } catch (e) { return null; }
 }
 
-// The helper that swaps the files after Hourmark closes (Windows PowerShell 5.1 and PowerShell 7 both run it).
-// It waits for Hourmark to close, moves the new file in, opens Hourmark, and waits for the new version to say it
-// started (it deletes the "pending" note). If that doesn't happen within a minute, it closes it, puts the old
-// file back, notes that the small update failed (so the app offers the full one) and opens Hourmark again.
-const HELPER = String.raw`param([int]$AppPid, [string]$Res, [string]$Exe, [string]$Pending, [string]$Failed, [string]$Started, [string]$Version, [string]$Log, [int]$CloseWait = 60, [int]$StartWait = 60)
-$ErrorActionPreference = 'Stop'
-function Note($m) { try { Add-Content -LiteralPath $Log -Value ((Get-Date).ToString('o') + ' ' + $m) } catch {} }
-function Retry([scriptblock]$Do) { for ($i = 0; $i -lt 80; $i++) { try { & $Do; return $true } catch { Start-Sleep -Milliseconds 250 } } return $false }
-function GiveUp($why) {
-  Note $why
-  try { Set-Content -LiteralPath $Failed -Value $Version } catch {}
-  try { Remove-Item -LiteralPath $Pending -Force } catch {}
-  try { Start-Process -FilePath $Exe } catch {}
-  exit 1
-}
-Set-Content -LiteralPath $Started -Value $PID
-$asar = Join-Path $Res 'app.asar'; $new = Join-Path $Res 'app.asar.new'; $old = Join-Path $Res 'app.asar.old'; $bad = Join-Path $Res 'app.asar.bad'
-Note ('waiting for Hourmark (' + $AppPid + ') to close')
-try { Wait-Process -Id $AppPid -Timeout $CloseWait -ErrorAction SilentlyContinue } catch {}
-if (Get-Process -Id $AppPid -ErrorAction SilentlyContinue) { try { Remove-Item -LiteralPath $new -Force } catch {}; GiveUp 'Hourmark did not close' }
-if (Test-Path -LiteralPath $old) { try { Remove-Item -LiteralPath $old -Force } catch {} }
-if (-not (Retry { Move-Item -LiteralPath $asar -Destination $old -Force })) { try { Remove-Item -LiteralPath $new -Force } catch {}; GiveUp 'could not move the old file aside' }
-if (-not (Retry { Move-Item -LiteralPath $new -Destination $asar -Force })) { Retry { Move-Item -LiteralPath $old -Destination $asar -Force } | Out-Null; GiveUp 'could not put the new file in place' }
-Note 'swapped; opening the new version'
-try { Start-Process -FilePath $Exe } catch { Note 'could not open Hourmark' }
-for ($i = 0; $i -lt ($StartWait * 2); $i++) {
-  if (-not (Test-Path -LiteralPath $Pending)) {
-    Note 'the new version started'
-    Start-Sleep -Seconds 2
-    try { Remove-Item -LiteralPath $old -Force } catch {}
-    $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Hourmark'
-    try { if (Test-Path $key) { Set-ItemProperty -Path $key -Name 'DisplayVersion' -Value $Version } } catch {}
-    exit 0
-  }
-  Start-Sleep -Milliseconds 500
-}
-Note 'the new version did not start properly; putting the old one back'
-try { Get-Process | Where-Object { $_.Path -eq $Exe } | Stop-Process -Force } catch {}
-Start-Sleep -Seconds 1
-if (Test-Path -LiteralPath $bad) { try { Remove-Item -LiteralPath $bad -Force } catch {} }
-Retry { Move-Item -LiteralPath $asar -Destination $bad -Force } | Out-Null
-Retry { Move-Item -LiteralPath $old -Destination $asar -Force } | Out-Null
-GiveUp 'restored the previous version'
-`;
-
 const SMALL_FAILED = "The small update couldn't be finished. Try again to get the full update instead"; // the window adds "Nothing was changed…"
 
 class Updater {
-  /** opts: { current, manifestUrl, isWin, fetch, onChange, quit, openPage, now?, remindAfter?,
-   *          small?: { electron, resources, exe, pid, userData, packaged, powershell?, spawn?, startedWait? } } */
+  /** opts: { current, manifestUrl, isWin, fetch, onChange, quit, openPage, now?, remindAfter?, onFail?(message),
+   *          small?: { electron, resources, expectRes, userData, packaged, spawn? } }
+   *  expectRes: where the small update writes (the installer's folder); anywhere else, the full update is used. */
   constructor(opts) {
     this.o = opts;
     this.fetch = opts.fetch || globalThis.fetch;
@@ -178,6 +138,7 @@ class Updater {
     if (p.electron !== s.electron || this.smallOff.has(info.version)) return false;
     try { if (String(fs.readFileSync(this.file("update-failed.txt"), "utf8")).trim() === info.version) return false; } catch (e) {}
     const res = s.resources;
+    if (!s.expectRes || path.resolve(res).toLowerCase() !== path.resolve(s.expectRes).toLowerCase()) return false;
     try {
       if (!ofs.statSync(path.join(res, "app.asar")).isFile()) return false;
       if (fs.existsSync(path.join(res, "app.asar.unpacked"))) return false;
@@ -238,47 +199,44 @@ class Updater {
     }
   }
 
-  /** The small update: download Hourmark's own code, check it, place it, and hand over to the helper. */
+  /** Notes why a small update didn't work, in update-log.txt and as an error report. */
+  note(msg) {
+    try { fs.appendFileSync(this.file("update-log.txt"), new Date().toISOString() + " " + msg + "\n"); } catch (e) {}
+    try { if (this.o.onFail) this.o.onFail(msg); } catch (e) {}
+  }
+  /** The small update: download the little installer, check it, start it, and close. */
   async installSmall(info) {
-    const s = this.o.small, p = info.patch, res = s.resources;
-    const next = path.join(res, "app.asar.new");
+    const s = this.o.small, p = info.patch;
     this.busy = true;
     this.set({ status: "downloading", kind: "small", size: p.size, progress: 0, got: 0, error: "" });
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hourmark-update-"));
     let stage = "download";
     try {
-      const zipFile = path.join(dir, "app.zip");
+      const name = `Hourmark-Update-${info.version}.exe`, zipFile = path.join(dir, "update.zip"), exe = path.join(dir, name);
       await this.download({ url: p.url, sha256: p.sha256, size: p.size }, zipFile);
       stage = "check";
       this.set({ status: "installing", progress: 1 });
-      const asar = unzipOne(fs.readFileSync(zipFile), "app.asar");
-      if (!asar || asar.length !== p.asarSize || crypto.createHash("sha256").update(asar).digest("hex") !== p.asarSha256) throw new Error("the code inside the update didn't match");
-      const pkg = asarPackage(asar);
-      if (!pkg || pkg.version !== info.version) throw new Error("the update is for a different version");
-      stage = "place";
-      fs.writeFileSync(next, asar);
-      if (crypto.createHash("sha256").update(fs.readFileSync(next)).digest("hex") !== p.asarSha256) throw new Error("the file on disk didn't match");
+      const bin = unzipOne(fs.readFileSync(zipFile), name);
+      if (!bin || bin.length !== p.exeSize || crypto.createHash("sha256").update(bin).digest("hex") !== p.exeSha256) throw new Error("the installer inside the update didn't match");
+      fs.writeFileSync(exe, bin);
+      stage = "start";
       fs.writeFileSync(this.file("update-pending.txt"), info.version);
       try { fs.unlinkSync(this.file("update-failed.txt")); } catch (e) {}
-      const started = path.join(dir, "helper-started.txt"), script = path.join(dir, "hourmark-update.ps1");
-      fs.writeFileSync(script, "\ufeff" + HELPER, "utf8");
-      const args = ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", ...(process.platform === "win32" ? ["-WindowStyle", "Hidden"] : []), "-File", script,
-        "-AppPid", String(s.pid), "-Res", res, "-Exe", s.exe, "-Pending", this.file("update-pending.txt"), "-Failed", this.file("update-failed.txt"),
-        "-Started", started, "-Version", info.version, "-Log", this.file("update-log.txt")];
-      const child = (s.spawn || spawn)(s.powershell || "powershell.exe", args, { detached: true, stdio: "ignore", windowsHide: true });
+      const child = (s.spawn || spawn)(exe, ["/S"], { detached: true, stdio: "ignore", windowsHide: true });
+      // only close once Windows has really started it; otherwise nothing would open Hourmark again
+      await new Promise((resolve, reject) => {
+        if (!child || !child.once) return resolve();
+        const t = setTimeout(resolve, 3000);
+        child.once("spawn", () => { clearTimeout(t); resolve(); });
+        child.once("error", (e) => { clearTimeout(t); reject(e); });
+      });
       if (child && child.unref) child.unref();
-      // Only close once the helper is really running; otherwise Hourmark would close and nothing would reopen it.
-      const until = Date.now() + (s.startedWait || 15000);
-      while (!fs.existsSync(started)) {
-        if (Date.now() > until) { try { child && child.kill && child.kill(); } catch (e) {} throw new Error("the helper didn't start"); }
-        await new Promise((r) => setTimeout(r, 100));
-      }
-      setTimeout(() => this.o.quit(), 300);
+      setTimeout(() => this.o.quit(), 600);
       return { ok: true, kind: "small" };
     } catch (e) {
       this.busy = false;
-      try { fs.unlinkSync(next); } catch (x) {}
       try { fs.unlinkSync(this.file("update-pending.txt")); } catch (x) {}
+      this.note(`small update ${info.version} failed at ${stage}: ${(e && e.message) || e}`);
       if (stage === "download" && !(e && e.message === "checksum")) {
         // a connection problem: keep the small update and let the person try again
         this.set({ status: "error", error: e && e.userMessage ? e.userMessage : "The update couldn't be downloaded. Check your connection and try again." });
@@ -296,8 +254,8 @@ class Updater {
     const s = this.o.small; if (!s) return;
     const pending = this.file("update-pending.txt");
     let v = null; try { v = String(fs.readFileSync(pending, "utf8")).trim(); } catch (e) {}
-    if (v && v === current) { try { fs.unlinkSync(pending); } catch (e) {} return; } // the helper removes the old file
-    if (v) return; // the helper is still deciding; leave its files alone
+    if (v && v === current) { try { fs.unlinkSync(pending); } catch (e) {} return; } // the small installer removes the old file
+    if (v) return; // the small installer is still deciding; leave its files alone
     for (const f of ["app.asar.new", "app.asar.old", "app.asar.bad"]) { try { fs.unlinkSync(path.join(s.resources, f)); } catch (e) {} }
   }
 
@@ -339,4 +297,4 @@ class Updater {
   later() { if (this.state.status !== "downloading" && this.state.status !== "installing") { this.laterAt = this.now(); this.set({ status: "later" }); } return { ok: true }; }
 }
 
-module.exports = { Updater, compareVersions, readManifest, formatSize, unzipOne, asarPackage, HELPER };
+module.exports = { Updater, compareVersions, readManifest, formatSize, unzipOne, asarPackage, readSmall };

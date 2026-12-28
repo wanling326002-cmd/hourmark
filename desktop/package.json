@@ -1,7 +1,7 @@
 {
   "name": "hourmark-desktop",
   "productName": "Hourmark",
-  "version": "0.2.69",
+  "version": "0.2.70",
   "description": "Hourmark for Windows: your own tracker, with automatic game tracking.",
   "main": "main.js",
   "private": true,
@@ -10,7 +10,7 @@
     "test": "node test/detector.test.js && node test/data.test.js && node test/wix.test.js && node test/updater.test.js && node test/activity.test.js && node test/procwatch.test.js && node test/icons.test.js && node test/linux.test.js && node test/startup.test.js && node test/wellbeing.test.js",
     "dist": "electron-builder --win nsis",
     "site-shots": "node build/site-shots.js",
-    "dist:from-linux": "electron-builder --win dir --x64 -c.win.signAndEditExecutable=false && node build/set-exe-info.mjs && cd build && makensis installer.nsi",
+    "dist:from-linux": "electron-builder --win dir --x64 -c.win.signAndEditExecutable=false && node build/set-exe-info.mjs && cd build && makensis installer.nsi && node make-patch.mjs",
     "dist:linux": "electron-builder --linux dir --x64 --publish never -c.electronDist=node_modules/electron/dist && node build/linux-wrap.mjs && electron-builder --prepackaged dist/linux-unpacked --linux AppImage deb --x64 --publish never"
   },
   "devDependencies": {

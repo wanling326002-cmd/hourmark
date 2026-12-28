@@ -1,20 +1,18 @@
 {
-  "version": "0.2.69",
-  "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_46d6b410540d4ecbb9975dcd552dbfa3.zip?dn=Hourmark-Setup-0.2.69.zip",
-  "sha256": "a02da9ef752cb4f82d0224a0a77228c5879ac5638d96b8a39a959736e2770d7c",
-  "size": 84340546,
-  "patch": {
-    "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_b4a36be94f154e35bf41dc504959ac02.zip?dn=Hourmark-0.2.69-app-update.zip",
-    "sha256": "a84c71dd7c0f6effbd78b0e6e42480dccfc1d6eb28c4b5a20e604b0cda75e7d5",
-    "size": 693086,
-    "asarSha256": "ac7eaad1d4cc4e62630ebf9fdefce0f78ae37bfb7205482d2a60ffd5f064459e",
-    "asarSize": 1159631,
+  "version": "0.2.70",
+  "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_3aca4522a6ad4b76ae9859506f153f37.zip?dn=Hourmark-Setup-0.2.70.zip",
+  "sha256": "81e502cb4405fe574115e40ea6d2699e8e893530d028e706a13572c5f0d14ffc",
+  "size": 84284430,
+  "small": {
+    "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_59085c27c0ac4143a2a9bf4901d123aa.zip?dn=Hourmark-0.2.70-small-update.zip",
+    "sha256": "5294bdda2478ba0511e89104bb58410456cfbbff828feff1d7192b969acbac46",
+    "size": 721606,
+    "exeSha256": "928bd6e65f46d72aa2d79b5e255a0758bd219e58f47f0123714892570e03cfa1",
+    "exeSize": 760519,
     "electron": "33.2.1"
   },
   "notes": [
-    "Your game library: mark games as Playing, Finished, On hold or Dropped, and add how long one takes to finish to see how far along you are.",
-    "A gentle break reminder after a long stretch of one game, and an optional late-night note. Nothing is ever stopped. Both are in Settings.",
-    "Optional keyboard shortcuts to show Hourmark and to start or stop a timer from anywhere. Turn them on in Settings.",
+    "Small updates install properly again. They now use the same installer Windows already trusts for full updates. This one comes as a full update; from the next one on, updates are small again.",
     "Your tracked time is kept."
   ],
   "page": "https://headless-vkzwccudvyd-wanling326002-140d.wix-site-host.com/download.html"
