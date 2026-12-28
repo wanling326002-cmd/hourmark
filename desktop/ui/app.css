@@ -702,3 +702,18 @@ html.xn-day .main{background:transparent}
 .gprog i{display:block;height:100%;border-radius:4px;background:var(--c-gaming)}
 .gnote{margin:8px 0 0;color:var(--ink-2);font-size:.8rem}
 .setrow small b.warn{color:var(--danger);font-weight:600}
+/* Settings search */
+.set-search{position:relative;display:flex;align-items:center;width:min(320px,100%)}
+.set-search svg{position:absolute;left:12px;width:16px;height:16px;color:var(--ink-3);pointer-events:none}
+.set-search .input{width:100%;padding-left:36px;padding-right:58px}
+.set-search .input::-webkit-search-cancel-button{display:none}
+.set-search kbd{position:absolute;right:10px;font:400 .66rem var(--mono);color:var(--ink-3);border:1px solid var(--rule);border-radius:6px;padding:2px 5px;pointer-events:none}
+.set-search .input:not(:placeholder-shown) ~ kbd{display:none}
+.set-hidden{display:none!important}
+.settings > .card.set-searching .setrow:not(.set-hidden){border-top-color:var(--rule-2)}
+.settings > .card.set-searching > .muted,.settings > .card.set-searching > .auto-intro{display:none}
+.settings > .card.set-searching .setrow.set-hidden + .auto-list{display:none}
+.set-hit strong{color:var(--ink)}
+.set-none{margin:-8px 0 16px;color:var(--ink-2);font-size:.92rem;max-width:720px}
+.set-none .link{font-size:inherit}
+@media (max-width:860px){.page-head:has(.set-search){flex-wrap:wrap}.set-search{width:100%}}

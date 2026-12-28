@@ -1062,16 +1062,82 @@
   }
 
   function renderSettings() {
+    const v = $("#v-settings");
+    if (!v.querySelector("#set-body")) {
+      v.innerHTML = `<header class="page-head"><div><p class="eyebrow" id="set-os"></p><h1>Settings</h1></div>
+        <div class="set-search" role="search"><svg aria-hidden="true"><use href="#i-search"/></svg><label class="sr" for="set-q">Search settings</label><input class="input" id="set-q" type="search" placeholder="Search settings" autocomplete="off" spellcheck="false" value="${esc(ui.setQ || "")}"><kbd aria-hidden="true">Ctrl F</kbd></div></header>
+        <p class="set-none" id="set-none" role="status" hidden></p><div id="set-body"></div>`;
+    }
+    $("#set-os").textContent = `Hourmark for ${osName()}`;
     renderSettingsBody();
-    if (window.HMPlates) window.HMPlates.watch($("#v-settings"));
+    filterSettings();
+    if (window.HMPlates) window.HMPlates.watch(v);
+  }
+  // ---------- Settings search ----------
+  // Narrows Settings to the rows that match, as you type. Words people use for a setting count too ("dark mode",
+  // "startup", "afk"), and a few things that live elsewhere (badges, plates, the cursor, games) are offered as links.
+  const SET_WORDS = {
+    "Track games automatically": "detect detection pause stop tracking game",
+    "Don't count time away": "afk idle away inactive controller gamepad xbox lock",
+    "Start with Windows": "startup boot login autostart launch open sign in",
+    "Start when I sign in": "startup boot login autostart launch open",
+    "Keyboard shortcuts": "hotkey hotkeys keys key shortcut ctrl alt",
+    "Which games": "library steam epic gog xbox add game exe program",
+    "YouTube": "video videos browser", "Series and shows": "netflix disney prime tv shows series", "Studies": "study anki quizlet duolingo school",
+    "Focus": "work code vs code word excel figma notion",
+    "Daily goal": "target study focus goal day", "Weekly goals": "target hours week goal limit",
+    "Gaming reminder": "limit play time notification hours day", "Break reminder": "rest pause stretch health eyes notification",
+    "Late-night note": "night sleep bedtime late notification", "Weekly summary": "notification report monday week insights",
+    "Theme": "dark light mode colour color system", "Match my screen's refresh rate": "fps frame rate hz smooth refresh monitor",
+    "Frame rate limit": "fps frames limit smooth", "Mouse cursor": "pointer cursor mouse arrow",
+    "Seasonal looks": "christmas new year snow decorations winter halloween easter animation theme",
+    "Hourmark for Windows": "version about update", "Hourmark for Linux": "version about update", "Website": "web site online browser account",
+    "Clear cache": "reset pictures images icons fix", "Need help?": "support help email contact problem bug"
+  };
+  const SET_ELSEWHERE = [
+    { k: "badge badges verified crown", label: "Your badges", to: "profile" },
+    { k: "plate plates rank ranks nameplate", label: "Rank plates", to: "profile" },
+    { k: "cursor pointer mouse arrow", label: "Mouse cursor styles", to: "profile:cursor" },
+    { k: "account sign out log out logout email name photo picture profile sync", label: "Your account and signing out", to: "profile" },
+    { k: "game games steam epic gog exe program add rename ignore", label: "Games found on this PC", to: "games:pc" },
+    { k: "insights streak streaks heatmap year stats statistics", label: "Insights", to: "insights" },
+    { k: "history calendar month day past", label: "History", to: "history" }
+  ];
+  const fold = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "");
+  function filterSettings() {
+    const q = fold(ui.setQ).trim(), words = q.split(/\s+/).filter(Boolean), body = $("#set-body"); if (!body) return;
+    const match = (text) => words.every((w) => text.includes(w));
+    let shown = 0;
+    for (const card of body.querySelectorAll(".settings > .card")) {
+      const title = fold((card.querySelector("h3") || {}).textContent);
+      const rows = [...card.querySelectorAll(".setrow")];
+      const rowHit = (row) => match(fold(row.textContent + " " + (SET_WORDS[((row.querySelector("strong") || {}).textContent || "").trim()] || "")));
+      // the card's title only counts when none of its rows match on their own ("reminders" shows the whole card)
+      const cardHit = words.length && match(title) && !rows.some(rowHit);
+      let any = false;
+      for (const row of rows) {
+        const hit = !words.length || cardHit || rowHit(row);
+        row.classList.toggle("set-hidden", !hit); row.classList.toggle("set-hit", !!words.length && hit);
+        if (hit) { any = true; shown++; }
+      }
+      // the parts of a card that aren't rows (its intro text, the lists under a switch) follow its rows
+      card.classList.toggle("set-hidden", !!words.length && !any);
+      card.classList.toggle("set-searching", !!words.length);
+    }
+    const elsewhere = words.length ? SET_ELSEWHERE.filter((e) => words.every((w) => fold(e.k + " " + e.label).split(/\s+/).some((x) => x.startsWith(w)))) : [];
+    const none = $("#set-none");
+    if (!words.length) { none.hidden = true; none.innerHTML = ""; return; }
+    const links = elsewhere.map((e) => `<button type="button" class="link" data-set-go="${e.to}">${esc(e.label)}</button>`).join(" · ");
+    none.hidden = !(shown === 0 || links);
+    none.innerHTML = (shown ? "" : `No settings match “${esc(ui.setQ.trim())}”. `) + (links ? `${shown ? "Also: " : "Try "}${links}` : `<button type="button" class="link" data-set-clear>Clear the search</button>`);
   }
   function renderSettingsBody() {
     const v = $("#v-settings"), p = S.prefs, sy = S.sync, n = S.account.name || "Your account";
-    if (document.activeElement && document.activeElement.dataset && document.activeElement.dataset.autoSiteInput && v._html) return; // don't redraw while typing a site
+    if (document.activeElement && document.activeElement.dataset && document.activeElement.dataset.autoSiteInput && $("#set-body")._html) return; // don't redraw while typing a site
     const opts = (vals, cur) => vals.map((m) => `<option value="${m}"${m === cur ? " selected" : ""}>${fmtShort(m)}</option>`).join("");
     const syncText = !sy.online ? `You're offline. ${sy.waiting ? `${sy.waiting} change${sy.waiting > 1 ? "s are" : " is"} kept on this computer and saved when you're back online.` : "Everything is kept on this computer until you're back online."}`
       : sy.syncing ? "Saving to your account…" : sy.waiting ? `${sy.waiting} change${sy.waiting > 1 ? "s" : ""} waiting to be saved.` : `Everything is saved to your account${sy.lastSync ? ", last checked " + fmtTime(sy.lastSync) : ""}.`;
-    put(v, `<header class="page-head"><div><p class="eyebrow">Hourmark for ${osName()}</p><h1>Settings</h1></div></header><div class="settings">
+    put($("#set-body"), `<div class="settings">
       <article class="card"><h3>Tracking</h3>
         <div class="setrow"><div><strong>Track games automatically</strong><small>Notices when a game is open and saves the session when you close it.</small></div><input type="checkbox" class="switch" role="switch" data-toggle="setPaused" aria-label="Track games automatically"${S.detect.paused ? "" : " checked"}${S.detect.supported ? "" : " disabled"}></div>
         <div class="setrow"><div><strong>Don't count time away</strong><small>A game stops counting when you haven't touched the keyboard${isLinux() ? " or mouse" : ", mouse or an Xbox-style controller"} for a while, or when the screen locks, and picks up again when you're back.</small></div><div style="display:flex;gap:12px;align-items:center"><select class="input" data-pref="awayMinutes" aria-label="Away after"${p.away && p.away.on ? "" : " disabled"}>${[5, 10, 15, 30].map((m) => `<option value="${m}"${p.away && p.away.minutes === m ? " selected" : ""}>after ${m}m</option>`).join("")}</select><input type="checkbox" class="switch" role="switch" data-toggle="awayOn" aria-label="Don't count time away from a game"${p.away && p.away.on ? " checked" : ""}></div></div>
@@ -1202,6 +1268,14 @@
     const rp = t.closest("[data-rmprog]"); if (rp) { await act("removeProgram", rp.dataset.rmprog); return; }
     const mo = t.closest("[data-month]"); if (mo) { const d = new Date(ui.month); ui.month = startOfDay(new Date(d.getFullYear(), d.getMonth() + Number(mo.dataset.month), 1)); const last = startOfDay(new Date(new Date(ui.month).getFullYear(), new Date(ui.month).getMonth() + 1, 0)); ui.day = Math.min(last, startOfDay(Date.now())); render(true); return; }
     const dy = t.closest("[data-day]"); if (dy) { ui.day = Number(dy.dataset.day); render(true); return; }
+    if (t.closest("[data-set-clear]")) { const q = $("#set-q"); if (q) { q.value = ""; q.focus(); } ui.setQ = ""; filterSettings(); return; }
+    const sg = t.closest("[data-set-go]"); if (sg) {
+      const to = sg.dataset.setGo;
+      if (to === "games:pc") { ui.gamesTab = "pc"; go("games"); }
+      else if (to === "profile:cursor") { go("profile"); requestAnimationFrame(() => { const c = $("#cursor-card"); if (c) c.scrollIntoView({ block: "center" }); }); }
+      else go(to);
+      return;
+    }
     const ifl = t.closest("[data-ifilter]"); if (ifl) { ui.ifilter = ifl.dataset.ifilter || null; render(true); return; }
     const hd = t.closest("[data-hday]"); if (hd) { const d = Number(hd.dataset.hday); ui.day = d; ui.month = startOfDay(new Date(new Date(d).getFullYear(), new Date(d).getMonth(), 1)); ui.filter = ui.ifilter; go("history"); return; }
     const ig = t.closest("[data-igame]"); if (ig) { ui.game = ig.dataset.igame; ui.gamesTab = "played"; go("games"); return; }
@@ -1225,6 +1299,11 @@
       toast(r.ok ? `Saved. You now show ${badgeNames(r.badge) || "the Founder crown"}.` : (r.error || "Couldn't save your badges. Try again."));
       return;
     }
+  });
+  document.addEventListener("input", (e) => { if (e.target.id === "set-q") { ui.setQ = e.target.value; filterSettings(); } });
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey && !e.altKey && !e.shiftKey && (e.key === "f" || e.key === "F") && ui.view === "settings") { e.preventDefault(); const q = $("#set-q"); if (q) { q.focus(); q.select(); } }
+    else if (e.key === "Escape" && e.target.id === "set-q" && e.target.value) { e.preventDefault(); e.target.value = ""; ui.setQ = ""; filterSettings(); }
   });
   document.addEventListener("change", async (e) => {
     const t = e.target;
