@@ -4,6 +4,7 @@ import { subscribeMember, getMemberState } from "/js/wix/member-store.js";
 import { queryItems, insertItem, patchItemFields, removeItem } from "/js/wix/items.js";
 import { loadProfile, saveProfile } from "/profile-store.js";
 import { loggedInHint } from "/js/wix/auth.js";
+import { renderInsights, cleanLibrary, GSTATUS } from "/insights.js";
 
 const COL = "TrackedSessions";
 const CATS = [
@@ -44,7 +45,9 @@ const st = {
   len: Number(safeGet("hourmark-tracker-len")) || 0,
   week: 0, goal: 120, memberId: null,
   // Week or month view. In the month view, one day can be picked to list its entries.
-  view: safeGet("hourmark-tracker-view") === "month" ? "month" : "week", month: 0, day: null,
+  view: ["month", "insights"].includes(safeGet("hourmark-tracker-view")) ? safeGet("hourmark-tracker-view") : "week", month: 0, day: null,
+  // Insights: time older than the 3 months above (a year, and every game), read once when Insights opens.
+  older: null, olderLoading: false, library: {}, ifilter: "", gstatus: "",
   member: null, goalSaved: false
 };
 let lastRemoved = null, panelFor = null, loadedFor = null, editing = null;
@@ -100,6 +103,48 @@ async function load() {
   st.loading = false;
   renderAll();
 }
+// ---------- Insights (see insights.js) ----------
+async function loadOlder() {
+  if (st.older || st.olderLoading) return;
+  st.olderLoading = true;
+  const from = new Date(addDays(startOfDay(Date.now()), -371)), to = new Date(windowStart());
+  const all = new Map();
+  const pages = async (filters) => {
+    for (let skip = 0, i = 0; i < 40; i++, skip += 100) {
+      const page = await queryItems(COL, { filters, sort: [{ field: "startedAt", direction: "desc" }], limit: 100, skip });
+      page.items.forEach((it) => all.set(it._id, it));
+      if (!page.hasNext) break;
+    }
+  };
+  try {
+    await Promise.all([
+      pages([{ field: "startedAt", op: "ge", value: from }, { field: "startedAt", op: "lt", value: to }]),
+      pages([{ field: "category", op: "eq", value: "gaming" }, { field: "startedAt", op: "lt", value: from }])
+    ]);
+    st.older = [...all.values()].map(norm).filter((x) => x.s && !x.running);
+  } catch (e) { st.older = null; toast("Older days couldn't be loaded right now. Insights shows the last three months.", false); }
+  st.olderLoading = false;
+  renderIns();
+}
+function insSessions() {
+  if (!st.older) return st.sessions;
+  const ids = new Set(st.sessions.map((x) => x.id));
+  return st.sessions.concat(st.older.filter((x) => !ids.has(x.id)));
+}
+function renderIns() {
+  const el = $("#insights"); if (!el || st.view !== "insights") return;
+  renderInsights(el, { sessions: insSessions(), library: st.library, filter: st.ifilter, gstatus: st.gstatus, loadingOlder: st.olderLoading });
+}
+async function setGame(key, fields) {
+  const before = st.library, next = { ...before }, cur = { ...(next[key] || {}) };
+  if ("s" in fields) { if (GSTATUS.some(([id]) => id === fields.s)) cur.s = fields.s; else delete cur.s; }
+  if ("h" in fields) { const h = Number(fields.h); if (h >= 1 && h <= 5000) cur.h = Math.round(h); else delete cur.h; }
+  if (cur.s || cur.h) next[key] = cur; else delete next[key];
+  st.library = cleanLibrary(next); renderIns();
+  try { if (st.memberId) await saveProfile(st.memberId, { library: JSON.stringify(st.library) }); announce("Saved."); }
+  catch (e) { st.library = before; renderIns(); toast("That couldn't be saved to your account right now. Try again.", false); }
+}
+
 // ---------- Weekly goals for each category ----------
 // Saved on the account (the profile the app shares), as hours a week per category and whether that's a
 // minimum ("at least") or a limit ("at most"). Measured over the week on screen.
@@ -169,7 +214,7 @@ async function loadGoal(memberId) {
   st.memberId = memberId;
   const p = await loadProfile(memberId).catch(() => null);
   if (p && Number(p.goal) >= 15) { st.goal = Number(p.goal); st.goalSaved = true; if (st.ready) { renderGoal(); renderWelcome(); } }
-  if (p) { st.goals = cleanGoals(p.goals); if (st.ready) renderWeekGoals(); }
+  if (p) { st.goals = cleanGoals(p.goals); st.library = cleanLibrary(p.library); if (st.ready) { renderWeekGoals(); if (st.view === "insights") renderIns(); } }
 }
 
 async function write(fn, okMsg) {
@@ -439,7 +484,11 @@ function renderPanel(force) {
   tickProgress();
 }
 function renderRange(now = Date.now()) {
-  const { from, end } = range(now), month = st.view === "month", cur = isCurrent();
+  const { from, end } = range(now), month = st.view === "month", cur = isCurrent(), ins = st.view === "insights";
+  document.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.view === st.view)));
+  for (const el of [$("#wk-chart"), $("#month"), $("#review"), document.querySelector(".app-main > .stats"), document.querySelector(".app-main > .log")]) if (el) el.hidden = ins;
+  const insEl = $("#insights"); if (insEl) insEl.hidden = !ins;
+  if (ins) { $("#trk-range").textContent = "Insights · the last year"; $("#wk-prev").disabled = true; $("#wk-next").disabled = true; return; }
   if (month) $("#trk-range").textContent = `${cur ? "This month · " : ""}${fmtDay(from, { month: "long", year: "numeric" })}`;
   else {
     const label = st.week === 0 ? "This week" : st.week === 1 ? "Last week" : `Week of ${fmtDay(from)}`;
@@ -654,7 +703,9 @@ function renderAll() {
   }
   gate.hidden = true; app.hidden = false;
   const now = Date.now();
-  renderCats(now); renderPanel(); renderRange(now); renderGoal(now); renderWeekGoals(now); renderStats(now); renderPeriod(now); renderReview(now); renderLog(now);
+  renderCats(now); renderPanel(); renderRange(now); renderGoal(now); renderWeekGoals(now);
+  if (st.view === "insights") { renderIns(); loadOlder(); }
+  else { renderStats(now); renderPeriod(now); renderReview(now); renderLog(now); }
   renderDesk(); renderWelcome(); renderTitle(now);
 }
 function tickProgress(now = Date.now()) {
@@ -724,11 +775,14 @@ document.addEventListener("click", (e) => {
   }
   const vw = e.target.closest("[data-view]");
   if (vw) {
-    st.view = vw.dataset.view === "month" ? "month" : "week"; safeSet("hourmark-tracker-view", st.view);
+    st.view = ["month", "insights"].includes(vw.dataset.view) ? vw.dataset.view : "week"; safeSet("hourmark-tracker-view", st.view);
     // Open the month that holds the week being looked at.
     if (st.view === "month") { const a = new Date(), b = new Date(addDays(startOfDay(Date.now()), -7 * st.week)); st.month = Math.max(0, (a.getFullYear() - b.getFullYear()) * 12 + a.getMonth() - b.getMonth()); st.day = st.month === 0 ? startOfDay(Date.now()) : null; }
     renderAll(); return;
   }
+  const ifl = e.target.closest("[data-ifilter]"); if (ifl) { st.ifilter = ifl.dataset.ifilter; renderIns(); return; }
+  const gfl = e.target.closest("[data-gfilter]"); if (gfl) { st.gstatus = gfl.dataset.gfilter; renderIns(); return; }
+  const gst = e.target.closest("[data-gst]"); if (gst) { const k = gst.dataset.gst, cur = (st.library[k] || {}).s; setGame(k, { s: cur === gst.dataset.gs ? "" : gst.dataset.gs }); return; }
   const dy = e.target.closest("[data-day]"); if (dy && !dy.disabled) { const d = Number(dy.dataset.day); st.day = st.day === d ? null : d; renderMonth(); renderLog(); return; }
   if (e.target.closest("[data-welcome-hide]")) { safeSet(hideKey(), "1"); renderWelcome(); announce("Welcome steps hidden."); return; }
   if (e.target.closest("[data-welcome-app]")) safeSet("hm-welcome-app", "1");
@@ -742,6 +796,11 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("#toast-undo")) undoRemove();
 });
 document.addEventListener("change", (e) => {
+  if (e.target.dataset && e.target.dataset.ghours !== undefined) {
+    const t = e.target, v = t.value.trim(), h = Math.round(Number(v));
+    if (v && !(h >= 1 && h <= 5000)) { t.value = (st.library[t.dataset.ghours] || {}).h || ""; return; }
+    t.blur(); setGame(t.dataset.ghours, { h: v ? h : 0 }); return;
+  }
   if (e.target.id !== "goal-sel" && e.target.id !== "wl-goal") return;
   st.goal = Number(e.target.value); st.goalSaved = true; renderGoal(); renderWelcome();
   if (st.memberId) saveProfile(st.memberId, { goal: st.goal }).then(() => announce("Daily goal saved.")).catch(() => toast("Your goal couldn't be saved to your account right now.", false));

@@ -79,7 +79,7 @@ Hourmark
 </header>
 <main id="main" class="auth-main">
 <div class="wrap">
-<div class="trk-head"><div><div class="wk-nav"><button type="button" class="wk-btn" id="wk-prev" data-week="prev" aria-label="Previous week"><svg aria-hidden="true"><use href="#i-left"/></svg></button><p class="eyebrow" id="trk-range" aria-live="polite">This week</p><button type="button" class="wk-btn" id="wk-next" data-week="next" aria-label="Next week"><svg aria-hidden="true"><use href="#i-right"/></svg></button></div><h1>Your tracker</h1></div><div class="trk-tools"><div class="seg view-seg" role="radiogroup" aria-label="View"><button type="button" role="radio" aria-checked="true" data-view="week">Week</button><button type="button" role="radio" aria-checked="false" data-view="month">Month</button></div><a class="btn btn-ghost" href="/account.html">Settings</a></div></div>
+<div class="trk-head"><div><div class="wk-nav"><button type="button" class="wk-btn" id="wk-prev" data-week="prev" aria-label="Previous week"><svg aria-hidden="true"><use href="#i-left"/></svg></button><p class="eyebrow" id="trk-range" aria-live="polite">This week</p><button type="button" class="wk-btn" id="wk-next" data-week="next" aria-label="Next week"><svg aria-hidden="true"><use href="#i-right"/></svg></button></div><h1>Your tracker</h1></div><div class="trk-tools"><div class="seg view-seg" role="radiogroup" aria-label="View"><button type="button" role="radio" aria-checked="true" data-view="week">Week</button><button type="button" role="radio" aria-checked="false" data-view="month">Month</button><button type="button" role="radio" aria-checked="false" data-view="insights">Insights</button></div><a class="btn btn-ghost" href="/account.html">Settings</a></div></div>
 <div id="trk-gate" aria-live="polite"><p class="lede">Loading your tracker…</p></div>
 <div id="trk-app" hidden>
 <section class="welcome" id="welcome" aria-labelledby="wl-title" hidden></section>
@@ -103,6 +103,7 @@ Hourmark
 <div class="days" id="days" aria-hidden="true"></div>
 </div>
 <div class="month" id="month" hidden></div>
+<section class="insights" id="insights" aria-label="Insights" hidden></section>
 <div class="review" id="review"></div>
 <div class="log"><h3 id="log-h">This week's entries</h3><ul id="log"></ul></div>
 </div>

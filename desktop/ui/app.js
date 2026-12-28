@@ -868,10 +868,10 @@
     const vals = [...days.entries()].filter(([k, m]) => m >= 1).map(([, m]) => m).sort((a, b) => a - b);
     const ref = vals.length ? vals[Math.min(vals.length - 1, Math.floor(vals.length * 0.9))] : 60;
     const level = (m) => (m < 1 ? 0 : m < ref * 0.25 ? 1 : m < ref * 0.5 ? 2 : m < ref * 0.8 ? 3 : 4);
-    let cells = "", months = "", lastMonth = -1;
+    let cells = "", lastMonth = -1; const labels = [];
     for (let w = 0; w < 53; w++) {
       const wk = addDays(start, w * 7), mo = new Date(wk).getMonth();
-      if (mo !== lastMonth && w < 51) { months += `<span style="grid-column:${w + 1}">${new Date(wk).toLocaleDateString([], { month: "short" })}</span>`; lastMonth = mo; }
+      if (mo !== lastMonth && w < 51) { labels.push([w, new Date(wk).toLocaleDateString([], { month: "short" })]); lastMonth = mo; }
       for (let d = 0; d < 7; d++) {
         const t = addDays(wk, d);
         if (t > today) { cells += '<i class="fut"></i>'; continue; }
@@ -879,6 +879,8 @@
         cells += `<i style="--l:${l}"${open ? ` data-hday="${t}"` : ""} data-tip="<b>${esc(new Date(t).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric", year: "numeric" }))}</b><br>${m >= 1 ? fmtHM(m) : "Nothing tracked"}"${t === today ? ' class="today"' : ""}></i>`;
       }
     }
+    // a month that only just shows at the start would squeeze its label against the next one: keep the later
+    const months = labels.filter((l, i) => !labels[i + 1] || labels[i + 1][0] - l[0] >= 3).map(([w, n]) => `<span style="grid-column:${w + 1}">${n}</span>`).join("");
     const what = id ? cat(id).name.toLowerCase() : "tracked time";
     return `<div class="heat" style="--hc:${id ? catVar(id) : "var(--accent)"}"><div class="heat-months" aria-hidden="true">${months}</div>
       <div class="heat-body"><div class="heat-wd" aria-hidden="true"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span></span></div>

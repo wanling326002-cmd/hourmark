@@ -13,7 +13,7 @@ const safeSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); els
 export function cachedProfile(memberId) {
   try { const p = JSON.parse(safeGet(KEY) || "null"); return p && p.memberId === memberId ? p : null; } catch (e) { return null; }
 }
-function cache(memberId, p) { safeSet(KEY, JSON.stringify({ memberId, id: p.id || null, photo: p.photo || "", theme: p.theme || "", goal: Number(p.goal) || 0, goals: p.goals || "" })); }
+function cache(memberId, p) { safeSet(KEY, JSON.stringify({ memberId, id: p.id || null, photo: p.photo || "", theme: p.theme || "", goal: Number(p.goal) || 0, goals: p.goals || "", library: p.library || "" })); }
 export function forgetProfile() { safeSet(KEY, null); }
 
 const inflight = new Map();
@@ -26,7 +26,7 @@ export function loadProfile(memberId) {
       const page = await queryItems(COL, { limit: 1 });
       const it = page.items[0];
       // goal (daily, minutes) and goals (weekly, per category) are shared with the Hourmark app
-      const prof = { memberId, id: it ? it._id : null, photo: (it && it.photo) || "", theme: (it && it.theme) || "", goal: Number(it && it.goal) || 0, goals: (it && it.goals) || "" };
+      const prof = { memberId, id: it ? it._id : null, photo: (it && it.photo) || "", theme: (it && it.theme) || "", goal: Number(it && it.goal) || 0, goals: (it && it.goals) || "", library: (it && it.library) || "" };
       cache(memberId, prof);
       return prof;
     } catch (e) {
