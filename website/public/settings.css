@@ -153,3 +153,22 @@ input[type=file].sr:focus-visible+label,.set-row label:focus-within{outline:2px 
 .pc-none{display:inline-flex;align-items:center;min-height:26px;padding:0 12px;border:1px dashed var(--rule);border-radius:8px;font-size:.85rem;color:var(--ink-2)}
 /* the choices stay still (only the picked one moves) so the page stays light */
 .pc-opt:not([aria-checked=true]) .pc-prev *{animation:none!important}
+
+/* Search in Settings */
+.set-search{position:relative;display:flex;align-items:center;margin:0 0 10px}
+.set-search svg{position:absolute;left:12px;width:16px;height:16px;color:var(--ink-2);pointer-events:none}
+.set-search .input{width:100%;min-height:42px;padding-left:36px;padding-right:36px;border-radius:12px}
+.set-search .input::-webkit-search-cancel-button{display:none}
+.set-search kbd{position:absolute;right:10px;font:400 .7rem var(--font-mono);color:var(--ink-2);border:1px solid var(--rule);border-radius:6px;padding:1px 6px;pointer-events:none}
+.set-search .input:not(:placeholder-shown) ~ kbd,.set-search .input:focus ~ kbd{display:none}
+.sr-list{list-style:none;margin:0;padding:0;display:grid}
+.sr-list li + li{border-top:1px solid var(--rule)}
+.sr-list button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 6px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:12px;transition:background-color var(--t-fast)}
+.sr-list button:hover,.sr-list button:focus-visible{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.sr-list strong{display:block;font-weight:500}
+.sr-list small{display:block;color:var(--ink-2);font-size:.86rem;margin-top:2px}
+.sr-where{flex:none;font:500 .7rem var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.set-card.sr-flash{animation:srflash 1.6s var(--ease-out,ease-out)}
+@keyframes srflash{0%,30%{box-shadow:0 0 0 2px var(--accent),var(--shadow)}100%{box-shadow:var(--shadow)}}
+@media (prefers-reduced-motion:reduce){.set-card.sr-flash{animation:none;box-shadow:0 0 0 2px var(--accent),var(--shadow)}}
+@media (max-width:879px){.set-search{margin-bottom:6px}.set-search kbd{display:none}}

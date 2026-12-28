@@ -285,6 +285,77 @@ function dataHTML() {
   <div class="set-card set-danger set-split"><div><h2>Delete all tracked time</h2><p class="help">Removes every session from your account, on the website and in the Windows app. Your account stays. This can't be undone.</p><p class="set-msg" id="wipe-msg" role="status"></p></div><button class="btn btn-danger-ghost" type="button" data-wipe>Delete all tracked time</button></div>`;
 }
 
+// ---------- search ----------
+// Settings shows one section at a time, so the search looks across all of them: as you type, the panel lists
+// the settings that match (everyday words count too: "dark mode", "export", "logout"), and picking one opens its
+// section with that setting highlighted. A few things that live on the tracker are listed as well.
+const SEC_NAMES = { profile: "Profile", account: "Account & security", badges: "Badges", plates: "Rank plates", appearance: "Appearance", data: "Your data" };
+function searchIndex() {
+  const admin = role === "owner" || role === "admin";
+  return [
+    { sec: "profile", find: "Profile photo", title: "Profile photo", sub: "Upload or change the photo next to your name", k: "picture avatar image camera upload" },
+    { sec: "profile", find: "Username", title: "Username", sub: "The name Hourmark shows", k: "name nickname display handle rename" },
+    { sec: "profile", find: "Member since", title: "Member since", sub: "When you joined", k: "joined date started" },
+    { sec: "account", find: "Sign-in email", title: "Sign-in email", sub: "The email you sign in with", k: "email login address mail change" },
+    { sec: "account", find: "Change password", title: "Change password", sub: "Set a new password", k: "password security reset forgot" },
+    role === null ? null : admin ? { sec: "account", find: role === "owner" ? "You're the owner of Hourmark" : "You're a Hourmark admin", title: "Admin", sub: "Your admin role and the admin panel", k: "admin owner staff panel manage" }
+      : { sec: "account", find: "Admin code", title: "Admin code", sub: "Use a code from the owner to become an admin", k: "admin code staff" },
+    { sec: "account", find: "Sign out", title: "Sign out", sub: "Sign out of Hourmark in this browser", k: "logout log out leave" },
+    { sec: "account", find: "Delete account", title: "Delete account", sub: "Delete your account and all your hours", k: "remove close account erase" },
+    role === "owner" ? { sec: "badges", find: "Your badges", title: "Your badges", sub: "The badges next to your name", k: "badge badges verified crown" } : null,
+    premium ? { sec: "plates", find: "Your plate", title: "Rank plates", sub: "Your plate, and the game and study plates", k: "plate plates rank ranks nameplate" } : null,
+    { sec: "appearance", find: "Theme", title: "Theme", sub: "System, light or dark", k: "dark light mode colour color night" },
+    { sec: "appearance", find: "Seasonal looks", title: "Seasonal looks", sub: "Colours and icons for the seasons and holidays", k: "christmas new year winter halloween easter decorations snow" },
+    { sec: "data", find: "Download my data", title: "Download my data", sub: "A spreadsheet (CSV) of every session", k: "export csv download spreadsheet backup excel" },
+    { sec: "data", find: "Clear cache", title: "Clear cache", sub: "Load everything fresh in this browser", k: "reset refresh broken fix" },
+    { sec: "data", find: "Delete all tracked time", title: "Delete all tracked time", sub: "Remove every session from your account", k: "erase reset hours remove sessions" },
+    { href: "/tracker.html", title: "Daily goal", sub: "On your tracker", k: "goal target day studies focus" },
+    { href: "/tracker.html", title: "Weekly goals", sub: "On your tracker", k: "goal goals target week hours limit" },
+    { href: "/tracker.html", view: "insights", title: "Insights", sub: "Streaks, your year and your week, on your tracker", k: "insights streak streaks stats statistics year heatmap" },
+    { href: "/tracker.html", view: "insights", title: "Your games", sub: "Mark games finished or on hold, on your tracker", k: "games game library finished status time to finish" },
+    { href: "/download.html", title: "Get the app", sub: "Hourmark for Windows and Linux", k: "app download windows linux install desktop" }
+  ].filter(Boolean);
+}
+const fold = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "");
+let searchQ = "", beforeSearch = null;
+function runSearch() {
+  const q = fold(searchQ).trim(), words = q.split(/\s+/).filter(Boolean);
+  if (!words.length) { if (beforeSearch) { const b = beforeSearch; beforeSearch = null; section = null; draw(b, true); } return; }
+  if (!beforeSearch) beforeSearch = section || "profile";
+  section = null;
+  document.querySelectorAll(".set-nav [data-sec]").forEach((a) => a.removeAttribute("aria-current"));
+  const hits = searchIndex().filter((it) => { const text = fold(`${it.title} ${it.sub} ${it.k} ${it.sec ? SEC_NAMES[it.sec] : ""}`); return words.every((w) => text.includes(w)); });
+  panel.innerHTML = `<header class="set-head"><h1>Search</h1><p>${hits.length ? `${hits.length} ${hits.length === 1 ? "setting matches" : "settings match"}` : "Nothing matches"} “${esc(searchQ.trim())}”.</p></header>
+    <div class="set-card">${hits.length ? `<ul class="sr-list">${hits.map((it, i) => `<li><button type="button" data-hit="${i}"><span><strong>${esc(it.title)}</strong><small>${esc(it.sub)}</small></span><span class="sr-where">${esc(it.sec ? SEC_NAMES[it.sec] : it.href === "/download.html" ? "Download" : "Tracker")}</span></button></li>`).join("")}</ul>`
+      : `<p class="help">Try another word, like “password”, “dark” or “export”.</p><button type="button" class="btn btn-ghost btn-sm" data-search-clear style="margin-top:14px">Clear the search</button>`}</div>`;
+  panel._hits = hits;
+}
+function openHit(it) {
+  if (it.href) { if (it.view) { try { localStorage.setItem("hourmark-tracker-view", it.view); } catch (e) {} } location.href = it.href; return; }
+  const q = $("#set-q"); if (q) q.value = ""; searchQ = ""; beforeSearch = null;
+  section = null; history.replaceState(null, "", "#" + it.sec); draw(it.sec, true);
+  const el = [...panel.querySelectorAll("h2, dt, label")].find((x) => x.textContent.trim() === it.find);
+  const card = el && el.closest(".set-card");
+  if (card) {
+    card.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    card.classList.remove("sr-flash"); void card.offsetWidth; card.classList.add("sr-flash");
+    const f = card.querySelector("input:not([type=file]):not([type=hidden]), button, a, label[for]"); if (f) setTimeout(() => f.focus({ preventScroll: true }), 350);
+  }
+}
+document.addEventListener("input", (e) => { if (e.target.id === "set-q" && member) { searchQ = e.target.value; runSearch(); } });
+document.addEventListener("keydown", (e) => {
+  const typing = e.target.closest && e.target.closest("input, textarea, select, [contenteditable]");
+  if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && $("#set-q") && !shell.hidden) { e.preventDefault(); $("#set-q").focus(); }
+  else if (e.key === "Escape" && e.target.id === "set-q" && e.target.value) { e.preventDefault(); e.target.value = ""; searchQ = ""; runSearch(); }
+  else if (e.key === "Enter" && e.target.id === "set-q" && panel._hits && panel._hits.length && searchQ.trim()) { e.preventDefault(); openHit(panel._hits[0]); }
+});
+document.addEventListener("click", (e) => {
+  const h = e.target.closest("[data-hit]"); if (h && panel._hits) { openHit(panel._hits[Number(h.dataset.hit)]); return; }
+  if (e.target.closest("[data-search-clear]")) { const q = $("#set-q"); if (q) { q.value = ""; q.focus(); } searchQ = ""; runSearch(); return; }
+  const nav = e.target.closest(".set-nav [data-sec]");
+  if (nav) { const q = $("#set-q"); if (q && q.value) { q.value = ""; searchQ = ""; beforeSearch = null; section = null; draw(nav.dataset.sec, true); } }
+});
+
 // ---------- helpers ----------
 function say(id, text, ok = true) { const el = $("#" + id); if (!el) return; el.textContent = text; el.classList.toggle("ok", ok); el.classList.toggle("bad", !ok); }
 function busy(btn, on, label) { if (!btn) return; if (on) { btn.dataset.label = btn.innerHTML; btn.disabled = true; btn.textContent = label; } else { btn.disabled = false; if (btn.dataset.label) btn.innerHTML = btn.dataset.label; } }
