@@ -1,18 +1,18 @@
 {
-  "version": "0.2.70",
-  "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_3aca4522a6ad4b76ae9859506f153f37.zip?dn=Hourmark-Setup-0.2.70.zip",
-  "sha256": "81e502cb4405fe574115e40ea6d2699e8e893530d028e706a13572c5f0d14ffc",
-  "size": 84284430,
+  "version": "0.2.71",
+  "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_71292ff48ab84f53901632d6e73bbb8a.zip?dn=Hourmark-Setup-0.2.71.zip",
+  "sha256": "f73eb259699c057f40d08bee10ae47b4e083501cf3e0224a25d64b4476d5255b",
+  "size": 84297083,
   "small": {
-    "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_59085c27c0ac4143a2a9bf4901d123aa.zip?dn=Hourmark-0.2.70-small-update.zip",
-    "sha256": "5294bdda2478ba0511e89104bb58410456cfbbff828feff1d7192b969acbac46",
-    "size": 721606,
-    "exeSha256": "928bd6e65f46d72aa2d79b5e255a0758bd219e58f47f0123714892570e03cfa1",
-    "exeSize": 760519,
+    "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_0cb3b19f8b324ffbb52455c80eee9f9c.zip?dn=Hourmark-0.2.71-small-update.zip",
+    "sha256": "93866f33de823f8e22d1df6ed70b8cd415724d70e4342c463e03489e22dd39f7",
+    "size": 721057,
+    "exeSha256": "eb642af644dbbaf39a0842f4e7fce13b3a0dd8dbac609bcc373ad0535dad2abe",
+    "exeSize": 759969,
     "electron": "33.2.1"
   },
   "notes": [
-    "Small updates install properly again. They now use the same installer Windows already trusts for full updates. This one comes as a full update; from the next one on, updates are small again.",
+    "A small update, to check that small updates now install properly. Nothing else changes.",
     "Your tracked time is kept."
   ],
   "page": "https://headless-vkzwccudvyd-wanling326002-140d.wix-site-host.com/download.html"

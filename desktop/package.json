@@ -1,7 +1,7 @@
 {
   "name": "hourmark-desktop",
   "productName": "Hourmark",
-  "version": "0.2.70",
+  "version": "0.2.71",
   "description": "Hourmark for Windows: your own tracker, with automatic game tracking.",
   "main": "main.js",
   "private": true,
