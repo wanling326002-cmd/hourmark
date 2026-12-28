@@ -1,18 +1,20 @@
 {
-  "version": "0.2.67",
-  "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_b7bbc17aa6d54c8f8fb291fb38e71196.zip?dn=Hourmark-Setup-0.2.67.zip",
-  "sha256": "abfd4046fee4f7e5429d39ad083a89e69cbd103dc2b208b37ded7e1e9ddabb06",
-  "size": 84312587,
+  "version": "0.2.68",
+  "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_4d2d3e55ed1b4150a60ff8ac34e93b4d.zip?dn=Hourmark-Setup-0.2.68.zip",
+  "sha256": "a78436719ddb4c856e61e7e0c6a06ef6e517bbe41368d606da05930252e994f6",
+  "size": 84383520,
   "patch": {
-    "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_17c7c87c46ec42178c6a3e95df58f2b8.zip?dn=Hourmark-0.2.67-app-update.zip",
-    "sha256": "475c7aa082001311df9103ec6da7ba48fd8ef997119bcfa9e63dd2a23d03b7b6",
-    "size": 678486,
-    "asarSha256": "ff47cc69555a77e33fd402991dde7775f1dc235dbc5197932819c05e63503dc5",
-    "asarSize": 1111329,
+    "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_38a74249a647407cb0792cb182d4dc9b.zip?dn=Hourmark-0.2.68-app-update.zip",
+    "sha256": "5527350a81048ede8febaab0e3397c069c52f67a11c41bc1489af4609eacbf29",
+    "size": 685833,
+    "asarSha256": "25e0d9244d9ba8e9f800069b8b912af99948602d09ab69bd0df1226e379d4d56",
+    "asarSize": 1141782,
     "electron": "33.2.1"
   },
   "notes": [
-    "Lighter while you play: seasonal decorations pause when Hourmark isn't the window you're using, so it takes almost no processor time in the background.",
+    "New Insights tab: your streaks, a year of days at a glance, this week next to last week, the hours and days you're most active, and your top games.",
+    "Time away from a game is no longer counted: after 10 minutes without the keyboard, mouse or a controller, or when the screen locks. Change or turn it off in Settings.",
+    "A short summary of your week on Monday mornings. You can turn it off in Settings.",
     "Your tracked time is kept."
   ],
   "page": "https://headless-vkzwccudvyd-wanling326002-140d.wix-site-host.com/download.html"

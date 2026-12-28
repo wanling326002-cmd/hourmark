@@ -5,7 +5,7 @@ ManifestDPIAware true
 
 !define APPNAME "Hourmark"
 !ifndef VERSION
-  !define VERSION "0.2.67"
+  !define VERSION "0.2.68"
 !endif
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Hourmark"
 
