@@ -1,18 +1,19 @@
 {
-  "version": "0.2.72",
-  "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_903a60dc193c4d8096bb0235b900decf.zip?dn=Hourmark-Setup-0.2.72.zip",
-  "sha256": "5118bae9812d6196878c9aca89cd57fceea6ee5359977248eab4b484188c4dbc",
-  "size": 84354608,
+  "version": "0.2.73",
+  "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_d97f3a90236f4eb7afcc63d5de21c11d.zip?dn=Hourmark-Setup-0.2.73.zip",
+  "sha256": "5bc6d533ffa2cd996368bc5ee881768eecc3efdb308c6f5a86233388a30f47d1",
+  "size": 84301490,
   "small": {
-    "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_7ba0b7773dc64f39b1ad1e785995c2ec.zip?dn=Hourmark-0.2.72-small-update.zip",
-    "sha256": "954b98dcfd21b544a6ef8ee2e403d13c1ca2630a3a2b740bf0a99827c63bc45c",
-    "size": 723267,
-    "exeSha256": "f8a6ad4f1ad279c300a2ad43413f18508c71c5aab63cccb32a64ce657f8f37ff",
-    "exeSize": 762184,
+    "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_9f98d445059b4fb8adf0521afa7b0c80.zip?dn=Hourmark-0.2.73-small-update.zip",
+    "sha256": "5350215abf56a682342e16abf29fb603ec2466a138089b5b312a1c2e5919c34c",
+    "size": 726158,
+    "exeSha256": "a3862d3bc45c58d869b70856958b5d456269c418a5fd1c7b89cac8441a2e8fc9",
+    "exeSize": 765074,
     "electron": "33.2.1"
   },
   "notes": [
-    "Search in Settings: type what you're looking for (like \"dark mode\" or \"reminder\") and Settings narrows to it. Press Ctrl+F to jump to the search.",
+    "A tidier Settings: six clear sections (Tracking, Goals, Notifications, Appearance, System, and About & help), one at a time, with every setting laid out the same way.",
+    "Search still looks through every section. Press Ctrl+F to jump to it.",
     "Your tracked time is kept."
   ],
   "page": "https://headless-vkzwccudvyd-wanling326002-140d.wix-site-host.com/download.html"

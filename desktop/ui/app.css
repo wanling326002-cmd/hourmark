@@ -710,10 +710,56 @@ html.xn-day .main{background:transparent}
 .set-search kbd{position:absolute;right:10px;font:400 .66rem var(--mono);color:var(--ink-3);border:1px solid var(--rule);border-radius:6px;padding:2px 5px;pointer-events:none}
 .set-search .input:not(:placeholder-shown) ~ kbd{display:none}
 .set-hidden{display:none!important}
-.settings > .card.set-searching .setrow:not(.set-hidden){border-top-color:var(--rule-2)}
-.settings > .card.set-searching > .muted,.settings > .card.set-searching > .auto-intro{display:none}
-.settings > .card.set-searching .setrow.set-hidden + .auto-list{display:none}
+.settings .card.set-searching .setrow:not(.set-hidden){border-top-color:var(--rule-2)}
+.settings .card.set-searching > .muted,.settings .card.set-searching > .auto-intro{display:none}
+.settings .card.set-searching .setrow.set-hidden + .auto-list{display:none}
 .set-hit strong{color:var(--ink)}
 .set-none{margin:-8px 0 16px;color:var(--ink-2);font-size:.92rem;max-width:720px}
 .set-none .link{font-size:inherit}
 @media (max-width:860px){.page-head:has(.set-search){flex-wrap:wrap}.set-search{width:100%}}
+
+/* Settings: a section list beside the page (layout A) */
+.set-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:32px;align-items:start;max-width:1040px}
+.set-side{position:sticky;top:0;display:flex;flex-direction:column;gap:12px;min-width:0}
+.set-side .set-search{width:100%}
+.set-nav{display:flex;flex-direction:column;gap:2px}
+.set-nav-i{display:flex;align-items:center;gap:11px;min-height:40px;padding:0 12px;border:0;border-radius:11px;background:transparent;color:var(--ink-2);font:inherit;font-size:.92rem;font-weight:500;text-align:left;cursor:var(--cur-ptr,pointer);transition:background-color .15s,color .15s,opacity .15s}
+.set-nav-i svg{width:17px;height:17px;flex:none}
+.set-nav-i span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set-nav-i:hover{background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink)}
+.set-nav-i[aria-current=page]{background:var(--sheet);color:var(--ink);box-shadow:var(--shadow)}
+.set-nav-i.set-nav-dim{opacity:.45}
+.set-nav-n{flex:none;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--ink);color:var(--paper);font:500 .7rem/20px var(--mono);text-align:center}
+.set-main{min-width:0}
+.set-main .settings{max-width:none}
+.set-sec-head{margin:0 0 2px}
+.set-sec-head h2{margin:0;font:400 1.7rem/1.1 var(--display);letter-spacing:-.01em}
+.set-sec-head p{margin:6px 0 0;color:var(--ink-2);font-size:.9rem}
+.set-sec{display:flex;flex-direction:column;gap:16px}
+.set-sec + .set-sec{margin-top:10px}
+.set-sec-h{display:flex;align-items:center;gap:10px;margin:0 0 -6px 4px;font:500 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.set-sec-h svg{width:15px;height:15px}
+#set-body.set-in{animation:setin .22s var(--ease-out,ease-out)}
+@keyframes setin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#set-body.set-in{animation:none}}
+/* rows: icon · name and line · control, with every control in one column */
+.card.set-list{padding:6px 20px}
+.card.set-list > h3{margin:16px 0 4px}
+.card.set-list > .auto-intro{margin:0 0 6px}
+.set-list .setrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:14px;min-height:64px;padding:12px 0}
+.set-list .setrow > :last-child{justify-self:end}
+.set-list .setrow.setrow-stack{grid-template-columns:34px minmax(0,1fr)}
+.set-list .setrow.setrow-stack > :last-child{grid-column:2/-1;justify-self:stretch}
+.set-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--wash);color:var(--ink-2)}
+.set-ic svg{width:17px;height:17px}
+.set-list .setrow select.input{min-width:136px}
+.set-list .setrow .btn{min-height:36px;padding:0 16px;font-size:.86rem}
+.set-list .auto-list{margin:0 0 10px 48px}
+@media (max-width:1100px){
+  .set-layout{grid-template-columns:minmax(0,1fr);gap:18px}
+  .set-side{position:static}
+  .set-side .set-search{width:min(360px,100%)}
+  .set-nav{flex-direction:row;flex-wrap:wrap;gap:6px}
+  .set-nav-i{min-height:34px;border:1px solid var(--rule);border-radius:999px;font-size:.85rem;padding:0 12px}
+  .set-nav-i[aria-current=page]{background:var(--ink);border-color:var(--ink);color:var(--paper);box-shadow:none}
+}

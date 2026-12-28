@@ -10,6 +10,7 @@
 
   let S = null; // the latest state from the app
   const ui = {
+    setSec: safeGet("hm-setsec") || "tracking",
     view: "today",
     pick: TIMED.some((c) => c.id === safeGet("hm-pick")) ? safeGet("hm-pick") : "focus",
     len: Number(safeGet("hm-len")) || 0,
@@ -974,9 +975,9 @@
         <ul class="plist">${rules.map((r) => `<li><span class="nm">${esc(r.name)}</span><span class="src">${esc(r.how)}</span><input type="checkbox" class="switch" role="switch" data-autorule="${esc(r.id)}" aria-label="Count ${esc(r.name)}"${off.has(r.id) ? "" : " checked"}></li>`).join("")}
         ${mine.map((c) => `<li><span class="nm">${esc(c.name)}</span><span class="src">added by you · ${c.kind === "app" ? "app" : "website"}</span><button type="button" class="link danger" data-auto-remove="${esc(c.id)}">Remove</button></li>`).join("")}</ul>
         <div class="auto-add"><label class="sr" for="auto-site-${id}">Website to count as ${esc(label)}</label><input class="input" id="auto-site-${id}" data-auto-site-input="${id}" maxlength="40" placeholder="A website, like Moodle" autocomplete="off"><button type="button" class="btn ghost" data-auto-site="${id}">Add website</button><button type="button" class="btn ghost" data-auto-app="${id}">Add an app</button></div></details>` : "";
-      return `<div class="setrow"><div><strong>${esc(label)}</strong><small>${esc(sub)}</small></div><input type="checkbox" class="switch" role="switch" data-auto="${id}" aria-label="Notice ${esc(label)} automatically"${on ? " checked" : ""}${d.autoSupported ? "" : " disabled"}></div>${list}`;
+      return `<div class="setrow"><span class="set-ic" aria-hidden="true"><svg><use href="#${cat(id).icon}"/></svg></span><div><strong>${esc(label)}</strong><small>${esc(sub)}</small></div><input type="checkbox" class="switch" role="switch" data-auto="${id}" aria-label="Notice ${esc(label)} automatically"${on ? " checked" : ""}${d.autoSupported ? "" : " disabled"}></div>${list}`;
     }).join("");
-    return `<article class="card" id="auto-card"><h3>Track more automatically</h3>
+    return `<article class="card set-list" id="auto-card" data-title="Tracking"><h3>Also track automatically</h3>
       <p class="muted auto-intro">Hourmark can notice these the way it notices games. It only looks at the window you're using, and saves the category and the app or site name. Never page titles, video names or web addresses. Studies and focus pause after 5 minutes away from the keyboard, and a timer you start yourself always takes over.${d.autoSupported ? "" : d.autoReason === "wayland" ? " On Linux this needs an X11 desktop session: Wayland, which this desktop uses, doesn't let apps see which window is in front. Timers you start yourself still work."
         : d.autoReason === "noxprop" ? " On Linux this needs the small xprop tool (the x11-utils package) installed." : " This works on Windows."}</p>${rows}</article>`;
   }
@@ -1019,8 +1020,8 @@
     const hz = (S.display && S.display.hz) || 60, auto = p.fpsAuto !== false, lim = Number(p.fpsLimit) || 60;
     const list = [...new Set([...FPS_OPTS, hz, lim])].filter((x) => x >= 15 && x <= 720).sort((a, b) => a - b);
     const note = auto ? "Turn automatic off to choose your own limit." : lim > hz ? `This screen shows up to ${hz} frames a second, so above ${hz} looks the same as ${hz}.` : lim === hz ? "The same as this screen's refresh rate." : "Animations update at most this many times a second.";
-    return `<div class="setrow"><div><strong>Match my screen's refresh rate</strong><small>Automatic. This screen: ${hz} Hz. Follows the window when you move it to another screen.</small></div><input type="checkbox" class="switch" role="switch" data-toggle="fpsAuto" aria-label="Match my screen's refresh rate"${auto ? " checked" : ""}></div>
-        <div class="setrow"><div><strong>Frame rate limit</strong><small>${note}</small></div><select class="input" data-fps aria-label="Frame rate limit"${auto ? " disabled" : ""}>${list.map((x) => `<option value="${x}"${x === (auto ? hz : lim) ? " selected" : ""}>${x} fps${x === hz ? " (this screen)" : ""}</option>`).join("")}</select></div>`;
+    return `<div class="setrow"><span class="set-ic" aria-hidden="true"><svg><use href="#i-s-fps"/></svg></span><div><strong>Match my screen's refresh rate</strong><small>Automatic. This screen: ${hz} Hz. Follows the window when you move it to another screen.</small></div><input type="checkbox" class="switch" role="switch" data-toggle="fpsAuto" aria-label="Match my screen's refresh rate"${auto ? " checked" : ""}></div>
+        <div class="setrow"><span class="set-ic" aria-hidden="true"><svg><use href="#i-s-gauge"/></svg></span><div><strong>Frame rate limit</strong><small>${note}</small></div><select class="input" data-fps aria-label="Frame rate limit"${auto ? " disabled" : ""}>${list.map((x) => `<option value="${x}"${x === (auto ? hz : lim) ? " selected" : ""}>${x} fps${x === hz ? " (this screen)" : ""}</option>`).join("")}</select></div>`;
   }
 
   // ---------- Cursor picker (Profile) ----------
@@ -1061,17 +1062,43 @@
     if (window.HMPlates) window.HMPlates.watch(v);
   }
 
+  // Settings: a short list of sections beside the page, one section at a time. Searching looks across all of them.
+  const SET_SECS = [
+    { id: "tracking", name: "Tracking", icon: "i-s-track", desc: "What Hourmark notices and counts on this computer." },
+    { id: "goals", name: "Goals", icon: "i-s-goal", desc: "Targets for your day and your week. Saved to your account." },
+    { id: "notifications", name: "Notifications", icon: "i-s-bell", desc: "Quiet reminders. Turn on only the ones you want." },
+    { id: "appearance", name: "Appearance", icon: "i-s-palette", desc: "How Hourmark looks." },
+    { id: "system", name: "System", icon: "i-s-system", desc: "How Hourmark runs on this computer." },
+    { id: "about", name: "About & help", icon: "i-s-info", desc: "Version, updates and support." }
+  ];
+  const setSec = () => (SET_SECS.some((x) => x.id === ui.setSec) ? ui.setSec : "tracking");
+  const searching = () => !!fold(ui.setQ).trim();
+  function openSetSec(id) {
+    ui.setSec = id; safeSet("hm-setsec", id);
+    const q = $("#set-q"); if (q && q.value) q.value = ""; ui.setQ = "";
+    const fresh = $("#set-body"); if (fresh) fresh._fresh = true; // a new section is drawn from scratch, so no menu keeps another one's choice
+    renderSettingsBody(); filterSettings();
+    const b = $("#set-body"); if (b) { b.classList.remove("set-in"); void b.offsetWidth; b.classList.add("set-in"); }
+    const m = $("#main"); if (m) m.scrollTop = 0;
+  }
   function renderSettings() {
     const v = $("#v-settings");
     if (!v.querySelector("#set-body")) {
-      v.innerHTML = `<header class="page-head"><div><p class="eyebrow" id="set-os"></p><h1>Settings</h1></div>
-        <div class="set-search" role="search"><svg aria-hidden="true"><use href="#i-search"/></svg><label class="sr" for="set-q">Search settings</label><input class="input" id="set-q" type="search" placeholder="Search settings" autocomplete="off" spellcheck="false" value="${esc(ui.setQ || "")}"><kbd aria-hidden="true">Ctrl F</kbd></div></header>
-        <p class="set-none" id="set-none" role="status" hidden></p><div id="set-body"></div>`;
+      v.innerHTML = `<header class="page-head"><div><p class="eyebrow" id="set-os"></p><h1>Settings</h1></div></header>
+        <div class="set-layout"><aside class="set-side">
+          <div class="set-search" role="search"><svg aria-hidden="true"><use href="#i-search"/></svg><label class="sr" for="set-q">Search settings</label><input class="input" id="set-q" type="search" placeholder="Search settings" autocomplete="off" spellcheck="false" value="${esc(ui.setQ || "")}"><kbd aria-hidden="true">Ctrl F</kbd></div>
+          <nav class="set-nav" id="set-nav" aria-label="Settings sections"></nav></aside>
+        <div class="set-main"><p class="set-none" id="set-none" role="status" hidden></p><div id="set-body"></div></div></div>`;
     }
     $("#set-os").textContent = `Hourmark for ${osName()}`;
     renderSettingsBody();
     filterSettings();
     if (window.HMPlates) window.HMPlates.watch(v);
+  }
+  function renderSetNav(counts) {
+    const nav = $("#set-nav"); if (!nav) return;
+    const cur = searching() ? null : setSec();
+    put(nav, SET_SECS.map((x) => `<button type="button" class="set-nav-i${counts && !counts[x.id] ? " set-nav-dim" : ""}" data-set-sec="${x.id}"${x.id === cur ? ' aria-current="page"' : ""}><svg aria-hidden="true"><use href="#${x.icon}"/></svg><span>${esc(x.name)}</span>${counts && counts[x.id] ? `<b class="set-nav-n" aria-label="${counts[x.id]} matching">${counts[x.id]}</b>` : ""}</button>`).join(""));
   }
   // ---------- Settings search ----------
   // Narrows Settings to the rows that match, as you type. Words people use for a setting count too ("dark mode",
@@ -1082,17 +1109,17 @@
     "Start with Windows": "startup boot login autostart launch open sign in",
     "Start when I sign in": "startup boot login autostart launch open",
     "Keyboard shortcuts": "hotkey hotkeys keys key shortcut ctrl alt",
-    "Which games": "library steam epic gog xbox add game exe program",
+    "Games on this PC": "library steam epic gog xbox add game exe program which manage",
     "YouTube": "video videos browser", "Series and shows": "netflix disney prime tv shows series", "Studies": "study anki quizlet duolingo school",
     "Focus": "work code vs code word excel figma notion",
     "Daily goal": "target study focus goal day", "Weekly goals": "target hours week goal limit",
-    "Gaming reminder": "limit play time notification hours day", "Break reminder": "rest pause stretch health eyes notification",
+    "Daily gaming reminder": "limit play time notification hours day", "Break reminder": "rest pause stretch health eyes notification",
     "Late-night note": "night sleep bedtime late notification", "Weekly summary": "notification report monday week insights",
     "Theme": "dark light mode colour color system", "Match my screen's refresh rate": "fps frame rate hz smooth refresh monitor",
     "Frame rate limit": "fps frames limit smooth", "Mouse cursor": "pointer cursor mouse arrow",
     "Seasonal looks": "christmas new year snow decorations winter halloween easter animation theme",
     "Hourmark for Windows": "version about update", "Hourmark for Linux": "version about update", "Website": "web site online browser account",
-    "Clear cache": "reset pictures images icons fix", "Need help?": "support help email contact problem bug"
+    "Clear cache": "reset pictures images icons fix", "Help & support": "support help email contact problem bug"
   };
   const SET_ELSEWHERE = [
     { k: "badge badges verified crown", label: "Your badges", to: "profile" },
@@ -1108,8 +1135,9 @@
     const q = fold(ui.setQ).trim(), words = q.split(/\s+/).filter(Boolean), body = $("#set-body"); if (!body) return;
     const match = (text) => words.every((w) => text.includes(w));
     let shown = 0;
-    for (const card of body.querySelectorAll(".settings > .card")) {
-      const title = fold((card.querySelector("h3") || {}).textContent);
+    const counts = {};
+    for (const card of body.querySelectorAll(".settings .card")) {
+      const title = fold(((card.querySelector("h3") || {}).textContent || "") + " " + (card.dataset.title || ""));
       const rows = [...card.querySelectorAll(".setrow")];
       const rowHit = (row) => match(fold(row.textContent + " " + (SET_WORDS[((row.querySelector("strong") || {}).textContent || "").trim()] || "")));
       // the card's title only counts when none of its rows match on their own ("reminders" shows the whole card)
@@ -1118,12 +1146,14 @@
       for (const row of rows) {
         const hit = !words.length || cardHit || rowHit(row);
         row.classList.toggle("set-hidden", !hit); row.classList.toggle("set-hit", !!words.length && hit);
-        if (hit) { any = true; shown++; }
+        if (hit) { any = true; shown++; if (words.length) { const sec = card.closest("[data-sec]"); if (sec) counts[sec.dataset.sec] = (counts[sec.dataset.sec] || 0) + 1; } }
       }
       // the parts of a card that aren't rows (its intro text, the lists under a switch) follow its rows
       card.classList.toggle("set-hidden", !!words.length && !any);
       card.classList.toggle("set-searching", !!words.length);
     }
+    for (const sec of body.querySelectorAll(".set-sec")) sec.classList.toggle("set-hidden", !!words.length && !counts[sec.dataset.sec]);
+    renderSetNav(words.length ? counts : null);
     const elsewhere = words.length ? SET_ELSEWHERE.filter((e) => words.every((w) => fold(e.k + " " + e.label).split(/\s+/).some((x) => x.startsWith(w)))) : [];
     const none = $("#set-none");
     if (!words.length) { none.hidden = true; none.innerHTML = ""; return; }
@@ -1137,31 +1167,20 @@
     const opts = (vals, cur) => vals.map((m) => `<option value="${m}"${m === cur ? " selected" : ""}>${fmtShort(m)}</option>`).join("");
     const syncText = !sy.online ? `You're offline. ${sy.waiting ? `${sy.waiting} change${sy.waiting > 1 ? "s are" : " is"} kept on this computer and saved when you're back online.` : "Everything is kept on this computer until you're back online."}`
       : sy.syncing ? "Saving to your account…" : sy.waiting ? `${sy.waiting} change${sy.waiting > 1 ? "s" : ""} waiting to be saved.` : `Everything is saved to your account${sy.lastSync ? ", last checked " + fmtTime(sy.lastSync) : ""}.`;
-    put($("#set-body"), `<div class="settings">
-      <article class="card"><h3>Tracking</h3>
-        <div class="setrow"><div><strong>Track games automatically</strong><small>Notices when a game is open and saves the session when you close it.</small></div><input type="checkbox" class="switch" role="switch" data-toggle="setPaused" aria-label="Track games automatically"${S.detect.paused ? "" : " checked"}${S.detect.supported ? "" : " disabled"}></div>
-        <div class="setrow"><div><strong>Don't count time away</strong><small>A game stops counting when you haven't touched the keyboard${isLinux() ? " or mouse" : ", mouse or an Xbox-style controller"} for a while, or when the screen locks, and picks up again when you're back.</small></div><div style="display:flex;gap:12px;align-items:center"><select class="input" data-pref="awayMinutes" aria-label="Away after"${p.away && p.away.on ? "" : " disabled"}>${[5, 10, 15, 30].map((m) => `<option value="${m}"${p.away && p.away.minutes === m ? " selected" : ""}>after ${m}m</option>`).join("")}</select><input type="checkbox" class="switch" role="switch" data-toggle="awayOn" aria-label="Don't count time away from a game"${p.away && p.away.on ? " checked" : ""}></div></div>
-        <div class="setrow"><div><strong>${isLinux() ? "Start when I sign in" : "Start with Windows"}</strong><small>${isLinux() ? "Opens quietly in the background, so no game goes untracked." : "Opens quietly next to the clock, so no game goes untracked."}</small></div><input type="checkbox" class="switch" role="switch" data-toggle="setLogin" aria-label="${isLinux() ? "Start when I sign in" : "Start with Windows"}"${p.openAtLogin ? " checked" : ""}></div>
-        <div class="setrow"><div><strong>Keyboard shortcuts</strong><small>${S.shortcuts ? `${esc(S.shortcuts.show.replace(/\+/g, " + "))} shows or hides Hourmark. ${esc(S.shortcuts.timer.replace(/\+/g, " + "))} starts your last timer, or stops the one running. They work from any app, even in a game.${p.keys && S.shortcuts.taken && S.shortcuts.taken.length ? ` <b class="warn">${esc(S.shortcuts.taken.join(" and ").replace(/\+/g, " + "))} ${S.shortcuts.taken.length > 1 ? "are" : "is"} already used by another app here.</b>` : ""}` : ""}</small></div><input type="checkbox" class="switch" role="switch" data-toggle="keys" aria-label="Keyboard shortcuts"${p.keys ? " checked" : ""}></div>
-        <div class="setrow"><div><strong>Which games</strong><small>Turn off games you don't want tracked, or add one Hourmark doesn't find.</small></div><button type="button" class="btn ghost" data-goto="games:pc">Manage games</button></div></article>
-      ${autoCardHTML()}
-      <article class="card"><h3>Goals and reminders</h3>
-        <div class="setrow"><div><strong>Daily goal</strong><small>Studies and focus together. Shown on Today.</small></div><select class="input" data-pref="goal" aria-label="Daily goal">${opts([30, 60, 90, 120, 180, 240, 300, 360], p.goal)}</select></div>
-        <div class="setrow setrow-stack" id="set-goals"><div><strong>Weekly goals</strong><small>Hours a week for each kind of time. Leave one empty for no goal. Saved to your account, so the website shows them too.</small></div><div class="wg-edit">${goalRowsHTML(p.goals || {})}</div></div>
-        <div class="setrow"><div><strong>Gaming reminder</strong><small>A gentle notification once you've played this long in a day.</small></div><div style="display:flex;gap:12px;align-items:center"><select class="input" data-pref="reminderMinutes" aria-label="Remind after"${p.reminder.on ? "" : " disabled"}>${opts([60, 90, 120, 180, 240, 300, 360], p.reminder.minutes)}</select><input type="checkbox" class="switch" role="switch" data-toggle="reminderOn" aria-label="Gaming reminder"${p.reminder.on ? " checked" : ""}></div></div>
-        <div class="setrow"><div><strong>Break reminder</strong><small>A gentle nudge after a long stretch of one game. Time away from the game starts a fresh stretch.</small></div><div style="display:flex;gap:12px;align-items:center"><select class="input" data-pref="breaksMinutes" aria-label="Remind after"${p.breaks && p.breaks.on ? "" : " disabled"}>${[60, 90, 120, 180].map((m) => `<option value="${m}"${p.breaks && p.breaks.minutes === m ? " selected" : ""}>every ${fmtShort(m)}</option>`).join("")}</select><input type="checkbox" class="switch" role="switch" data-toggle="breaksOn" aria-label="Break reminder"${p.breaks && p.breaks.on ? " checked" : ""}></div></div>
-        <div class="setrow"><div><strong>Late-night note</strong><small>One quiet note a night if you're still playing late. Nothing is stopped.</small></div><div style="display:flex;gap:12px;align-items:center"><select class="input" data-pref="nightHour" aria-label="Late after"${p.night && p.night.on ? "" : " disabled"}>${[22, 23, 0, 1].map((h) => `<option value="${h}"${p.night && p.night.hour === h ? " selected" : ""}>after ${String(h).padStart(2, "0")}:00</option>`).join("")}</select><input type="checkbox" class="switch" role="switch" data-toggle="nightOn" aria-label="Late-night note"${p.night && p.night.on ? " checked" : ""}></div></div>
-        <div class="setrow"><div><strong>Weekly summary</strong><small>One quiet notification on Monday morning with last week's time. More in Insights.</small></div><input type="checkbox" class="switch" role="switch" data-toggle="weekly" aria-label="Weekly summary"${p.weekly !== false ? " checked" : ""}></div></article>
-      <article class="card"><h3>Appearance</h3>
-        <div class="setrow"><div><strong>Theme</strong><small>System follows your ${isLinux() ? "desktop's" : "Windows"} setting.</small></div><div class="seg" role="radiogroup" aria-label="Theme">${[["system", "System"], ["light", "Light"], ["dark", "Dark"]].map(([k, l]) => `<button type="button" role="radio" aria-checked="${p.theme === k}" data-theme="${k}">${l}</button>`).join("")}</div></div>
-        ${fpsRowsHTML(p)}
-        <div class="setrow"><div><strong>Mouse cursor</strong><small>Now: ${esc((CURSOR_SETS.find((c) => c.id === cursorStyleOf(S)) || CURSOR_SETS[0]).name)}. Pick another, or your normal pointer, in Profile.</small></div><button type="button" class="btn ghost" data-go-cursor>Choose</button></div>
-        <div class="setrow"><div><strong>Seasonal looks</strong><small>A winter night for Christmas and fireworks for New Year. They come and go with the dates, set by Hourmark.</small></div><input type="checkbox" class="switch" role="switch" data-toggle="seasonal" aria-label="Seasonal looks"${p.seasonal !== false ? " checked" : ""}></div></article>
-      <article class="card"><h3>About</h3>
-        <div class="setrow"><div><strong>Hourmark for ${osName()}</strong><small>Version ${esc(S.version)} · ${isLinux() ? "tells you when there's an update" : "updates itself"}</small></div><button type="button" class="link" data-checkupd>Check for updates</button></div>
-        <div class="setrow"><div><strong>Website</strong><small>Your tracker and account settings</small></div><button type="button" class="link" data-act="open" data-arg="website">Open the website</button></div>
-        <div class="setrow"><div><strong>Clear cache</strong><small>Fixes game pictures or screens that look out of date. Your tracked time isn't touched.</small></div><button type="button" class="link" data-clearcache>Clear cache</button></div>
-        <div class="setrow"><div><strong>Need help?</strong><small>hourmarksupport@gmail.com</small></div><button type="button" class="link" data-act="open" data-arg="support">Email support</button></div></article></div>`);
+    const card = (title, rows) => `<article class="card set-list" data-title="${esc(title)}">${rows}</article>`;
+    const html = {
+      tracking: () => card("Tracking", `<div class="setrow"><span class="set-ic" aria-hidden="true"><svg><use href="#i-gaming"/></svg></span><div><strong>Track games automatically</strong><small>Notices when a game is open and saves the session when you close it.</small></div><input type="checkbox" class="switch" role="switch" data-toggle="setPaused" aria-label="Track games automatically"${S.detect.paused ? "" : " checked"}${S.detect.supported ? "" : " disabled"}></div><div class="setrow"><span class="set-ic" aria-hidden="true"><svg><use href="#i-s-list"/></svg></span><div><strong>Games on this PC</strong><small>Choose which games count, or add one Hourmark doesn't find.</small></div><button type="button" class="btn ghost" data-goto="games:pc">Manage</button></div><div class="setrow"><span class="set-ic" aria-hidden="true"><svg><use href="#i-s-away"/></svg></span><div><strong>Don't count time away</strong><small>A game stops counting when you haven't touched the keyboard${isLinux() ? " or mouse" : ", mouse or an Xbox-style controller"} for a while, or when the screen locks, and picks up again when you're back.</small></div><div style="display:flex;gap:12px;align-items:center"><select class="input" data-pref="awayMinutes" aria-label="Away after"${p.away && p.away.on ? "" : " disabled"}>${[5, 10, 15, 30].map((m) => `<option value="${m}"${p.away && p.away.minutes === m ? " selected" : ""}>after ${m}m</option>`).join("")}</select><input type="checkbox" class="switch" role="switch" data-toggle="awayOn" aria-label="Don't count time away from a game"${p.away && p.away.on ? " checked" : ""}></div></div>`) + autoCardHTML(),
+      goals: () => card("Goals", `<div class="setrow"><span class="set-ic" aria-hidden="true"><svg><use href="#i-s-day"/></svg></span><div><strong>Daily goal</strong><small>Studies and focus together. Shown on Today.</small></div><select class="input" data-pref="goal" aria-label="Daily goal">${opts([30, 60, 90, 120, 180, 240, 300, 360], p.goal)}</select></div><div class="setrow setrow-stack" id="set-goals"><span class="set-ic" aria-hidden="true"><svg><use href="#i-s-week"/></svg></span><div><strong>Weekly goals</strong><small>Hours a week for each kind of time. Leave one empty for no goal. Saved to your account, so the website shows them too.</small></div><div class="wg-edit">${goalRowsHTML(p.goals || {})}</div></div>`),
+      notifications: () => card("Notifications reminders", `<div class="setrow"><span class="set-ic" aria-hidden="true"><svg><use href="#i-s-coffee"/></svg></span><div><strong>Break reminder</strong><small>A gentle nudge after a long stretch of one game. Time away from the game starts a fresh stretch.</small></div><div style="display:flex;gap:12px;align-items:center"><select class="input" data-pref="breaksMinutes" aria-label="Remind after"${p.breaks && p.breaks.on ? "" : " disabled"}>${[60, 90, 120, 180].map((m) => `<option value="${m}"${p.breaks && p.breaks.minutes === m ? " selected" : ""}>every ${fmtShort(m)}</option>`).join("")}</select><input type="checkbox" class="switch" role="switch" data-toggle="breaksOn" aria-label="Break reminder"${p.breaks && p.breaks.on ? " checked" : ""}></div></div><div class="setrow"><span class="set-ic" aria-hidden="true"><svg><use href="#i-gaming"/></svg></span><div><strong>Daily gaming reminder</strong><small>A gentle notification once you've played this long in a day.</small></div><div style="display:flex;gap:12px;align-items:center"><select class="input" data-pref="reminderMinutes" aria-label="Remind after"${p.reminder.on ? "" : " disabled"}>${opts([60, 90, 120, 180, 240, 300, 360], p.reminder.minutes)}</select><input type="checkbox" class="switch" role="switch" data-toggle="reminderOn" aria-label="Gaming reminder"${p.reminder.on ? " checked" : ""}></div></div><div class="setrow"><span class="set-ic" aria-hidden="true"><svg><use href="#i-s-moon"/></svg></span><div><strong>Late-night note</strong><small>One quiet note a night if you're still playing late. Nothing is stopped.</small></div><div style="display:flex;gap:12px;align-items:center"><select class="input" data-pref="nightHour" aria-label="Late after"${p.night && p.night.on ? "" : " disabled"}>${[22, 23, 0, 1].map((h) => `<option value="${h}"${p.night && p.night.hour === h ? " selected" : ""}>after ${String(h).padStart(2, "0")}:00</option>`).join("")}</select><input type="checkbox" class="switch" role="switch" data-toggle="nightOn" aria-label="Late-night note"${p.night && p.night.on ? " checked" : ""}></div></div><div class="setrow"><span class="set-ic" aria-hidden="true"><svg><use href="#i-s-mail"/></svg></span><div><strong>Weekly summary</strong><small>One quiet notification on Monday morning with last week's time. More in Insights.</small></div><input type="checkbox" class="switch" role="switch" data-toggle="weekly" aria-label="Weekly summary"${p.weekly !== false ? " checked" : ""}></div>`),
+      appearance: () => card("Appearance", `<div class="setrow"><span class="set-ic" aria-hidden="true"><svg><use href="#i-s-theme"/></svg></span><div><strong>Theme</strong><small>System follows your ${isLinux() ? "desktop's" : "Windows"} setting.</small></div><div class="seg" role="radiogroup" aria-label="Theme">${[["system", "System"], ["light", "Light"], ["dark", "Dark"]].map(([k, l]) => `<button type="button" role="radio" aria-checked="${p.theme === k}" data-theme="${k}">${l}</button>`).join("")}</div></div><div class="setrow"><span class="set-ic" aria-hidden="true"><svg><use href="#i-s-snow"/></svg></span><div><strong>Seasonal looks</strong><small>A winter night for Christmas and fireworks for New Year. They come and go with the dates, set by Hourmark.</small></div><input type="checkbox" class="switch" role="switch" data-toggle="seasonal" aria-label="Seasonal looks"${p.seasonal !== false ? " checked" : ""}></div><div class="setrow"><span class="set-ic" aria-hidden="true"><svg><use href="#i-s-cursor"/></svg></span><div><strong>Mouse cursor</strong><small>Now: ${esc((CURSOR_SETS.find((c) => c.id === cursorStyleOf(S)) || CURSOR_SETS[0]).name)}. Pick another, or your normal pointer, in Profile.</small></div><button type="button" class="btn ghost" data-go-cursor>Choose</button></div>${fpsRowsHTML(p)}`),
+      system: () => card("System", `<div class="setrow"><span class="set-ic" aria-hidden="true"><svg><use href="#i-s-power"/></svg></span><div><strong>${isLinux() ? "Start when I sign in" : "Start with Windows"}</strong><small>${isLinux() ? "Opens quietly in the background, so no game goes untracked." : "Opens quietly next to the clock, so no game goes untracked."}</small></div><input type="checkbox" class="switch" role="switch" data-toggle="setLogin" aria-label="${isLinux() ? "Start when I sign in" : "Start with Windows"}"${p.openAtLogin ? " checked" : ""}></div><div class="setrow"><span class="set-ic" aria-hidden="true"><svg><use href="#i-s-key"/></svg></span><div><strong>Keyboard shortcuts</strong><small>${S.shortcuts ? `${esc(S.shortcuts.show.replace(/\+/g, " + "))} shows or hides Hourmark. ${esc(S.shortcuts.timer.replace(/\+/g, " + "))} starts your last timer, or stops the one running. They work from any app, even in a game.${p.keys && S.shortcuts.taken && S.shortcuts.taken.length ? ` <b class="warn">${esc(S.shortcuts.taken.join(" and ").replace(/\+/g, " + "))} ${S.shortcuts.taken.length > 1 ? "are" : "is"} already used by another app here.</b>` : ""}` : ""}</small></div><input type="checkbox" class="switch" role="switch" data-toggle="keys" aria-label="Keyboard shortcuts"${p.keys ? " checked" : ""}></div>`),
+      about: () => card("About help", `<div class="setrow"><span class="set-ic" aria-hidden="true"><svg><use href="#i-s-update"/></svg></span><div><strong>Hourmark for ${osName()}</strong><small>Version ${esc(S.version)} · ${isLinux() ? "tells you when there's an update" : "updates itself"}</small></div><button type="button" class="btn ghost" data-checkupd>Check for updates</button></div><div class="setrow"><span class="set-ic" aria-hidden="true"><svg><use href="#i-s-globe"/></svg></span><div><strong>Website</strong><small>Your tracker and account settings</small></div><button type="button" class="btn ghost" data-act="open" data-arg="website">Open</button></div><div class="setrow"><span class="set-ic" aria-hidden="true"><svg><use href="#i-s-broom"/></svg></span><div><strong>Clear cache</strong><small>Fixes game pictures or screens that look out of date. Your tracked time isn't touched.</small></div><button type="button" class="btn ghost" data-clearcache>Clear</button></div><div class="setrow"><span class="set-ic" aria-hidden="true"><svg><use href="#i-s-help"/></svg></span><div><strong>Help &amp; support</strong><small>hourmarksupport@gmail.com</small></div><button type="button" class="btn ghost" data-act="open" data-arg="support">Email support</button></div>`)
+    };
+    const mode = searching() ? "*" : setSec(), body = $("#set-body");
+    if (body && body._mode !== mode) { body._fresh = true; body._mode = mode; }
+    const secHTML = (x, all) => `<section class="set-sec" data-sec="${x.id}">${all ? `<h2 class="set-sec-h"><svg aria-hidden="true"><use href="#${x.icon}"/></svg>${esc(x.name)}</h2>` : `<header class="set-sec-head"><h2>${esc(x.name)}</h2><p>${esc(x.desc)}</p></header>`}${html[x.id]()}</section>`;
+    put($("#set-body"), `<div class="settings">${searching() ? SET_SECS.map((x) => secHTML(x, true)).join("") : secHTML(SET_SECS.find((x) => x.id === setSec()), false)}</div>`);
+    renderSetNav(null);
   }
 
   // ---------- Add time dialog ----------
@@ -1203,6 +1222,7 @@
     const nv = t.closest("[data-view]"); if (nv) { go(nv.dataset.view); return; }
     const gt = t.closest("[data-goto]"); if (gt) {
       if (gt.dataset.goto === "games:pc") ui.gamesTab = "pc";
+      if (gt.dataset.goto === "settings:goals") { ui.setSec = "goals"; ui.setQ = ""; const q = $("#set-q"); if (q) q.value = ""; }
       go(gt.dataset.goto.split(":")[0]);
       if (gt.dataset.goto === "settings:goals") requestAnimationFrame(() => { const g = $("#set-goals"); if (g) { g.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); const i = g.querySelector("[data-wg-h]"); if (i) i.focus({ preventScroll: true }); } });
       return;
@@ -1268,7 +1288,8 @@
     const rp = t.closest("[data-rmprog]"); if (rp) { await act("removeProgram", rp.dataset.rmprog); return; }
     const mo = t.closest("[data-month]"); if (mo) { const d = new Date(ui.month); ui.month = startOfDay(new Date(d.getFullYear(), d.getMonth() + Number(mo.dataset.month), 1)); const last = startOfDay(new Date(new Date(ui.month).getFullYear(), new Date(ui.month).getMonth() + 1, 0)); ui.day = Math.min(last, startOfDay(Date.now())); render(true); return; }
     const dy = t.closest("[data-day]"); if (dy) { ui.day = Number(dy.dataset.day); render(true); return; }
-    if (t.closest("[data-set-clear]")) { const q = $("#set-q"); if (q) { q.value = ""; q.focus(); } ui.setQ = ""; filterSettings(); return; }
+    const ss = t.closest("[data-set-sec]"); if (ss) { openSetSec(ss.dataset.setSec); return; }
+    if (t.closest("[data-set-clear]")) { const q = $("#set-q"); if (q) { q.value = ""; q.focus(); } ui.setQ = ""; renderSettingsBody(); filterSettings(); return; }
     const sg = t.closest("[data-set-go]"); if (sg) {
       const to = sg.dataset.setGo;
       if (to === "games:pc") { ui.gamesTab = "pc"; go("games"); }
@@ -1300,10 +1321,10 @@
       return;
     }
   });
-  document.addEventListener("input", (e) => { if (e.target.id === "set-q") { ui.setQ = e.target.value; filterSettings(); } });
+  document.addEventListener("input", (e) => { if (e.target.id === "set-q") { const was = searching(); ui.setQ = e.target.value; if (was !== searching()) renderSettingsBody(); filterSettings(); } });
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey && !e.altKey && !e.shiftKey && (e.key === "f" || e.key === "F") && ui.view === "settings") { e.preventDefault(); const q = $("#set-q"); if (q) { q.focus(); q.select(); } }
-    else if (e.key === "Escape" && e.target.id === "set-q" && e.target.value) { e.preventDefault(); e.target.value = ""; ui.setQ = ""; filterSettings(); }
+    else if (e.key === "Escape" && e.target.id === "set-q" && e.target.value) { e.preventDefault(); e.target.value = ""; ui.setQ = ""; renderSettingsBody(); filterSettings(); }
   });
   document.addEventListener("change", async (e) => {
     const t = e.target;
