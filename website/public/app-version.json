@@ -1,18 +1,18 @@
 {
-  "version": "0.2.71",
-  "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_71292ff48ab84f53901632d6e73bbb8a.zip?dn=Hourmark-Setup-0.2.71.zip",
-  "sha256": "f73eb259699c057f40d08bee10ae47b4e083501cf3e0224a25d64b4476d5255b",
-  "size": 84297083,
+  "version": "0.2.72",
+  "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_903a60dc193c4d8096bb0235b900decf.zip?dn=Hourmark-Setup-0.2.72.zip",
+  "sha256": "5118bae9812d6196878c9aca89cd57fceea6ee5359977248eab4b484188c4dbc",
+  "size": 84354608,
   "small": {
-    "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_0cb3b19f8b324ffbb52455c80eee9f9c.zip?dn=Hourmark-0.2.71-small-update.zip",
-    "sha256": "93866f33de823f8e22d1df6ed70b8cd415724d70e4342c463e03489e22dd39f7",
-    "size": 721057,
-    "exeSha256": "eb642af644dbbaf39a0842f4e7fce13b3a0dd8dbac609bcc373ad0535dad2abe",
-    "exeSize": 759969,
+    "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_7ba0b7773dc64f39b1ad1e785995c2ec.zip?dn=Hourmark-0.2.72-small-update.zip",
+    "sha256": "954b98dcfd21b544a6ef8ee2e403d13c1ca2630a3a2b740bf0a99827c63bc45c",
+    "size": 723267,
+    "exeSha256": "f8a6ad4f1ad279c300a2ad43413f18508c71c5aab63cccb32a64ce657f8f37ff",
+    "exeSize": 762184,
     "electron": "33.2.1"
   },
   "notes": [
-    "A small update, to check that small updates now install properly. Nothing else changes.",
+    "Search in Settings: type what you're looking for (like \"dark mode\" or \"reminder\") and Settings narrows to it. Press Ctrl+F to jump to the search.",
     "Your tracked time is kept."
   ],
   "page": "https://headless-vkzwccudvyd-wanling326002-140d.wix-site-host.com/download.html"
