@@ -12,11 +12,17 @@ assert.strictEqual(compareVersions("0.2.3", "0.2.3"), 0);
 assert.strictEqual(compareVersions("0.1.9", "0.2.0"), -1);
 
 // sizes as Windows shows them
-assert.strictEqual(formatSize(646457), "631 KB");
-assert.strictEqual(formatSize(84300143), "80.4 MB");
-assert.strictEqual(formatSize(1048575), "1.0 MB");
-assert.strictEqual(formatSize(1000), "1 KB");
-assert.strictEqual(formatSize(1022975), "999 KB");
+assert.strictEqual(formatSize(646457), "631.3 KB");
+assert.strictEqual(formatSize(726158), "709.1 KB"); // the 0.2.73 small update
+assert.strictEqual(formatSize(723267), "706.3 KB"); // the 0.2.72 small update
+assert.strictEqual(formatSize(84300143), "80.39 MB");
+assert.strictEqual(formatSize(84301490), "80.40 MB"); // the 0.2.73 full update
+assert.strictEqual(formatSize(1048575), "1.00 MB");
+assert.strictEqual(formatSize(1023948), "999.9 KB");
+assert.strictEqual(formatSize(1023950), "0.98 MB"); // rounding at the edge never shows "1000.0 KB"
+assert.strictEqual(formatSize(1000), "1.0 KB");
+assert.strictEqual(formatSize(51), "0.1 KB");
+assert.strictEqual(formatSize(0), "0 KB");
 
 const sha = "a".repeat(64);
 const good = { version: "0.2.4", url: "https://1ef96d3a.usrfiles.com/archives/x.zip?dn=Hourmark-Setup-0.2.4.zip", sha256: sha, notes: ["Game pictures"] };

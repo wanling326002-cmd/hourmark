@@ -31,11 +31,13 @@ function compareVersions(a, b) {
 }
 
 /** Sizes as Windows shows them (1 KB = 1024 bytes): "631 KB", "80.4 MB". */
+// The exact size of what will download: to a tenth of a KB under 1 MB (709.1 KB), to a hundredth of a MB above (80.40 MB).
 function formatSize(bytes) {
-  const b = Math.max(0, Number(bytes) || 0);
-  const kb = Math.max(1, Math.round(b / 1024));
-  if (kb < 1000) return kb + " KB"; // 1000 KB and up reads better as MB
-  return (b / (1024 * 1024)).toFixed(1) + " MB";
+  const b = Math.max(0, Math.round(Number(bytes) || 0));
+  if (!b) return "0 KB";
+  const kb = Math.max(0.1, Math.round(b / 102.4) / 10);
+  if (kb < 1000) return kb.toFixed(1) + " KB"; // 1000 KB and up reads better as MB
+  return (b / (1024 * 1024)).toFixed(2) + " MB";
 }
 
 // Downloads only come from Hourmark's own Wix file storage.

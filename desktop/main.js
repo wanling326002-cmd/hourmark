@@ -174,7 +174,7 @@ async function refreshSeason(force) {
 // Previews only (demo runs): the update screen in a chosen state.
 function demoUpdate() {
   const { formatSize } = require("./updater");
-  const st = process.env.HOURMARK_DEMO_UPDATE, kind = process.env.HOURMARK_DEMO_UPDATE_KIND === "full" ? "full" : "small", size = kind === "small" ? 646457 : 84300143;
+  const st = process.env.HOURMARK_DEMO_UPDATE, kind = process.env.HOURMARK_DEMO_UPDATE_KIND === "full" ? "full" : "small", size = kind === "small" ? 726158 : 84301490;
   const base = { version: "0.2.65", notes: ["Smaller updates: when only Hourmark itself changes, the update is well under 1 MB.", "Your tracked time is kept."], kind, size, sizeText: formatSize(size), gotText: "0 KB", error: "" };
   if (st === "downloading") return { ...base, status: "downloading", progress: .46, got: Math.round(size * .46), gotText: formatSize(Math.round(size * .46)) };
   if (st === "installing") return { ...base, status: "installing", progress: 1, got: size, gotText: base.sizeText };
