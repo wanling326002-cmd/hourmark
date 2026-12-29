@@ -1,19 +1,18 @@
 {
-  "version": "0.2.73",
-  "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_d97f3a90236f4eb7afcc63d5de21c11d.zip?dn=Hourmark-Setup-0.2.73.zip",
-  "sha256": "5bc6d533ffa2cd996368bc5ee881768eecc3efdb308c6f5a86233388a30f47d1",
-  "size": 84301490,
+  "version": "0.2.74",
+  "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_a0e49ce3f0e84c42b78b684b5f5d9f06.zip?dn=Hourmark-Setup-0.2.74.zip",
+  "sha256": "a689ceceefaf36416fb2872b9caad284a11439360e4ba11092464cd693e4b72f",
+  "size": 84312924,
   "small": {
-    "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_9f98d445059b4fb8adf0521afa7b0c80.zip?dn=Hourmark-0.2.73-small-update.zip",
-    "sha256": "5350215abf56a682342e16abf29fb603ec2466a138089b5b312a1c2e5919c34c",
-    "size": 726158,
-    "exeSha256": "a3862d3bc45c58d869b70856958b5d456269c418a5fd1c7b89cac8441a2e8fc9",
-    "exeSize": 765074,
+    "url": "https://1ef96d3a-48ae-4849-80e4-7d00fb050141.usrfiles.com/archives/5ca763_10ff3b8635894c74884e040b6624d1cd.zip?dn=Hourmark-0.2.74-small-update.zip",
+    "sha256": "1f84f1eca88ec49a0cdf43777599533101a267c80eb8ed783a00bdae8a172ae6",
+    "size": 729889,
+    "exeSha256": "f856a2b23529fcc81dfdf163679d472441c78f2620282ace306431602561a199",
+    "exeSize": 768798,
     "electron": "33.2.1"
   },
   "notes": [
-    "A tidier Settings: six clear sections (Tracking, Goals, Notifications, Appearance, System, and About & help), one at a time, with every setting laid out the same way.",
-    "Search still looks through every section. Press Ctrl+F to jump to it.",
+    "Update sizes are now exact: the update window shows precisely how big a download is, like 712.8 KB or 80.43 MB, instead of a rounded number.",
     "Your tracked time is kept."
   ],
   "page": "https://headless-vkzwccudvyd-wanling326002-140d.wix-site-host.com/download.html"
