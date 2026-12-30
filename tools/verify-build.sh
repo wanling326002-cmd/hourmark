@@ -5,7 +5,8 @@
 # Needs 7z (p7zip-full). Run after `npm run dist:from-linux` and `npm run dist:linux` in desktop/.
 set -euo pipefail
 V="${1:?usage: verify-build.sh <version>}"
-D="$(cd "$(dirname "$0")/../desktop/dist" && pwd)"
+H="$(cd "$(dirname "$0")" && pwd)"
+D="$(cd "$H/../desktop/dist" && pwd)"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 ok=1; pass() { echo "  ok    $1"; }; fail() { echo "  FAIL  $1"; ok=0; }
 ASAR="$D/win-unpacked/resources/app.asar"
@@ -15,7 +16,7 @@ cmp -s "$(find "$T/i" -name app.asar -path '*resources*' | head -1)" "$ASAR" && 
 cmp -s "$(find "$T/u" -name app.asar | head -1)" "$ASAR" && pass "small update holds the built app" || fail "small update app.asar differs"
 cmp -s "$D/linux-unpacked/resources/app.asar" "$ASAR" && pass "Windows and Linux carry the same app" || fail "Windows and Linux app.asar differ"
 grep -aq "\"version\": \"$V\"" "$ASAR" && pass "version $V inside the app" || fail "version $V not found in app.asar"
-node -e "require('$(dirname "$0")/../desktop/node_modules/@electron/asar').extractAll('$ASAR','$T/x')"
+node -e "require('$H/../desktop/node_modules/@electron/asar').extractAll('$ASAR','$T/x')"
 n=0; for f in "$T"/x/*.js; do node --check "$f" 2>/dev/null || { fail "does not parse: $(basename "$f")"; n=1; }; done; [ $n = 0 ] && pass "main-process code parses"
 for f in "$T"/x/ui/*.js; do node -e "new Function(require('fs').readFileSync('$f','utf8'))" 2>/dev/null || { fail "does not parse: ui/$(basename "$f")"; n=1; }; done; [ $n = 0 ] && pass "window code parses"
 head -c 20 "$T/x/updater.js" | grep -q '^function _h' && pass "shipped code is hardened" || fail "updater.js looks readable: was the code hardened before building?"
