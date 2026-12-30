@@ -1,5 +1,8 @@
 # Releasing Hourmark
 
+> The checks to run at each step (build check, packaged app check, update rehearsal, live site scan) are in
+> [`../tools/README.md`](../tools/README.md), with one-time setup for a new machine.
+
 The app and the website ship together: every app release also updates the website so its preview and
 download always match the app people get. This runbook covers both. The desktop app lives in
 `../../desktop` (relative to this file); the website is this Astro project (`wix/astro/`).
@@ -62,7 +65,7 @@ this section. From `wix/astro/`:
    ```
    OBF_TARGET=browser node <path>/harden.mjs \
      account.js admin-api.js admin.js auth-captcha.js badge.js decor.js download.js extras.js \
-     login.js profile-store.js scenes.js seasons.js session.js site.js stale-session.js hm-sw.js tracker.js plate.js plates-premium.js
+     login.js profile-store.js scenes.js seasons.js session.js site.js stale-session.js hm-sw.js tracker.js plate.js plates-premium.js insights.js
    ```
    `scripts/harden.mjs` minifies ES modules (imports preserved) and fully obfuscates classic scripts.
    `public/` stays readable; only the build output is hardened, so no backup/restore is needed — a rebuild
@@ -96,8 +99,9 @@ Before packaging the app, the renderer and main-process JS are obfuscated so the
 read (it is not encryption — real security is server-side). Install the tools once
 (`npm i -D javascript-obfuscator esbuild`), keep a readable backup of the source, obfuscate, build, then
 restore the backup (the source in git stays readable). From `desktop/`:
-  - renderer: `OBF_TARGET=browser node build/harden.mjs ui/app.js ui/popup.js ui/boot.js ui/motion.js ui/common.js`
-  - main: `OBF_TARGET=node node build/harden.mjs main.js preload.js detector.js icons.js updater.js activity.js procwatch.js foreground.js store.js wix.js data.js demo.js seasons.js startup.js`
+  - renderer: `OBF_TARGET=browser node build/harden.mjs ui/app.js ui/popup.js ui/boot.js ui/motion.js ui/common.js ui/scenes.js ui/plate.js ui/plates-premium.js`
+  - main: `OBF_TARGET=node node build/harden.mjs main.js preload.js detector.js icons.js updater.js activity.js procwatch.js padwatch.js wellbeing.js foreground.js store.js wix.js data.js demo.js seasons.js startup.js`
+  - Every `.js` in `desktop/` and `desktop/ui/` must be in one of these lists; check with `ls desktop/*.js desktop/ui/*.js`.
 
 `harden.mjs` uses `require`, so run it as CommonJS (copy to `harden.cjs` if your Node treats `.mjs` as ESM)
 with the obfuscator tools on `NODE_PATH`. After building, confirm the shipped code still parses (extract
