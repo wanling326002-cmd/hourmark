@@ -12,6 +12,7 @@ anywhere: the app runs in demo mode, and the website checks only load pages.
 | `update-window-shots.cjs` | Screenshots of the update window: small update ready, downloading, full update ready. |
 | `web-check.cjs` | All 9 live pages, in light and dark, at desktop and phone width: page errors, failed requests, sideways overflow. |
 | `web-search-check.cjs` | Website Settings search, signed in as a simulated member and owner. |
+| `web-fit-check.cjs` | The homepage example tracker fits whole in the window on a 1920 × 1080 screen at 100–150% scaling. |
 
 ## One-time setup on a new machine
 
@@ -55,6 +56,10 @@ node tools/web-check.cjs
 
 ```bash
 node tools/web-search-check.cjs
+```
+
+```bash
+node tools/web-fit-check.cjs
 ```
 
 The website build needs the site's client ID. It's public (every browser loads it from
